@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "savedAt": 1797004842130,
+  "savedAt": 1797004889067,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -69,6 +69,20 @@
       "repeat": "weekly",
       "byear": null,
       "price": 1000,
+      "done": {},
+      "date": "2026-12-12",
+      "overrides": {},
+      "exdates": []
+    },
+    {
+      "id": "ev1797004886064mprxz",
+      "title": "Амир",
+      "category": "lesson",
+      "time": "18:00",
+      "note": "Математика ОГЭ 9 класс",
+      "repeat": "weekly",
+      "byear": null,
+      "price": 900,
       "done": {},
       "date": "2026-12-12",
       "overrides": {},
