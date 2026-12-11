@@ -121,6 +121,8 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
 @keyframes numIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 .day .dots{position:absolute;bottom:6px;left:6px;right:6px;display:flex;flex-wrap:wrap;gap:3px}
 .day .dots span{font-size:11px;line-height:1}
+.day .lesson-badge{position:absolute;top:5px;right:6px;font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent);border-radius:9px;padding:1px 6px;line-height:1.4}
+
 
 .panel-title{font-size:17px;margin-bottom:14px}
 .empty{color:var(--muted);font-size:14px;padding:10px 0}
@@ -684,6 +686,9 @@ function renderCalendar(){
     num.style.animationDelay=(i*14)+'ms';
     cell.appendChild(num);
     var evs=eventsFor(ds);
+	var lessonsCount=0;
+    for(var li=0;li<evs.length;li++){ if(evs[li].category==='lesson') lessonsCount++; }
+
     if(evs.length){
       var best=null;
       for(var j=0;j<evs.length;j++){
@@ -700,8 +705,14 @@ function renderCalendar(){
         if(evs[j2].category==='lesson') continue;
         var sp=document.createElement('span'); sp.textContent=catOf(evs[j2].category).icon; dots.appendChild(sp); shown++;
       }
-      if(dots.childNodes.length) cell.appendChild(dots);
+        if(dots.childNodes.length) cell.appendChild(dots);
     }
+    if(lessonsCount>0){
+      var lb=document.createElement('div'); lb.className='lesson-badge';
+      lb.textContent='📓'+lessonsCount;
+      cell.appendChild(lb);
+    }
+
     if(selDate===ds) cell.classList.add('selected');
     (function(dsv){ cell.addEventListener('click', function(){ selectDay(dsv); }); })(ds);
     grid.appendChild(cell);
