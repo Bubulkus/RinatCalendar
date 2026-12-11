@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "savedAt": 1797004735780,
+  "savedAt": 1797004755985,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -27,6 +27,20 @@
       "price": 1000,
       "done": {},
       "date": "2026-12-11",
+      "overrides": {},
+      "exdates": []
+    },
+    {
+      "id": "ev17970047529824q3an",
+      "title": "Годовщина Свадьбы",
+      "category": "anniversary",
+      "time": "",
+      "note": "",
+      "repeat": "yearly",
+      "byear": 2016,
+      "price": 1000,
+      "done": {},
+      "date": "2026-12-21",
       "overrides": {},
       "exdates": []
     }
