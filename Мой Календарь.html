@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Мой календарь</title>
+<style>
+:root{
+  --bg:#f4f6fa; --card:#ffffff; --text:#1f2937; --muted:#6b7280; --border:#e5e7eb;
+  --accent:#3b82f6; --accent-soft:#eef4ff; --shadow:0 2px 10px rgba(0,0,0,.06);
+  --today:#dbeafe; --weekend-bg:#fdf2f4; --banner:#dc2626; --del:#dc2626;
+}
+[data-theme="dark"]{
+  --bg:#11151c; --card:#1a2030; --text:#e5e7eb; --muted:#9aa3b2; --border:#2a3244;
+  --accent:#5b8def; --accent-soft:#22304a; --shadow:0 2px 10px rgba(0,0,0,.35);
+  --today:#1e2b45; --weekend-bg:#221b26; --banner:#ef4444; --del:#ef6b6b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background-color .4s ease,color .4s ease}
+
+/* --- Плавная смена темы --- */
+.card,.header,.modal,.up-item,.shop-item,.ev-btn,.footer-bar button,.shop-addbtn,.nav-btns button,.form-toggle,.modal input,.modal select,.modal textarea,.shop-btn,.shop-edit-input{
+  transition:background-color .4s ease,border-color .4s ease,color .4s ease,box-shadow .4s ease;
+}
+
+.header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:var(--card);box-shadow:var(--shadow);position:sticky;top:0;z-index:10}
+.header h1{font-size:22px;font-weight:500;letter-spacing:.2px}
+.header h1.greet-birthday{color:#e11d6f}
+.header h1.greet-anniversary{color:#c026d3}
+.header h1.greet-holiday{color:#16a34a}
+[data-theme="dark"] .header h1.greet-birthday{color:#fb7199}
+[data-theme="dark"] .header h1.greet-anniversary{color:#e879f9}
+.header-sub{font-size:13px;color:var(--muted);margin-top:3px}
+.theme-btn{background:none;border:1px solid var(--border);border-radius:10px;font-size:20px;padding:8px 12px;cursor:pointer;color:var(--text);transition:transform .55s ease,background-color .4s,border-color .4s,color .4s}
+.theme-btn:hover{transform:scale(1.08)}
+.theme-btn.spin{transform:rotate(360deg)}
+
+.layout{display:flex;flex-wrap:wrap;gap:20px;max-width:1200px;margin:20px auto;padding:0 16px}
+.card{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:20px 22px}
+.cal-card{flex:2 1 560px}
+.day-card{flex:1 1 300px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.cal-head h2{font-size:20px}
+.nav-btns{display:flex;gap:8px;align-items:center}
+.nav-btns button{border:none;background:var(--accent-soft);color:var(--accent);border-radius:10px;padding:8px 12px;font-size:16px;cursor:pointer}
+.nav-btns button:hover{filter:brightness(1.05)}
+
+/* --- Кнопка-заголовок месяца и панель выбора --- */
+.mtitle-wrap{position:relative}
+.mtitle-btn{cursor:pointer;border:none;background:none;color:var(--text);font-size:20px;font-weight:600;display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:10px;transition:background-color .2s,color .2s;font-family:inherit}
+.mtitle-btn:hover{background:var(--accent-soft);color:var(--accent)}
+.mchev{font-size:13px;color:var(--muted);transition:transform .25s}
+.mchev.open{transform:rotate(180deg)}
+.mypicker{display:none;position:absolute;top:calc(100% + 8px);right:0;z-index:30;background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.18);padding:14px;width:300px}
+.mypicker.open{display:block}
+.my-tabs{display:flex;gap:6px;margin-bottom:12px}
+.my-tabs button{flex:1;border:1px solid var(--border);background:none;color:var(--muted);border-radius:8px;padding:6px;font-size:14px;cursor:pointer;transition:background-color .2s,color .2s}
+.my-tabs button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.my-months{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.my-months button{border:1px solid var(--border);background:none;color:var(--text);border-radius:8px;padding:8px 4px;font-size:13px;cursor:pointer;transition:border-color .2s,background-color .2s}
+.my-months button:hover{border-color:var(--accent)}
+.my-months button.current{background:var(--accent-soft);color:var(--accent);font-weight:600;border-color:var(--accent)}
+.my-years{max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:3px}
+.my-years button{border:none;background:none;color:var(--text);border-radius:8px;padding:6px;font-size:14px;cursor:pointer;text-align:center;transition:background-color .2s}
+.my-years button:hover{background:var(--accent-soft)}
+.my-years button.current{background:var(--accent-soft);color:var(--accent);font-weight:600}
+@media(max-width:700px){
+  .mypicker{right:auto;left:50%;transform:translateX(-50%)}
+}
+
+.weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.weekdays .we{color:#e11d6f}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.grid-out-left{animation:gridOutL .2s ease-in forwards}
+.grid-out-right{animation:gridOutR .2s ease-in forwards}
+.grid-in-right{animation:gridInR .4s ease-out}
+.grid-in-left{animation:gridInL .4s ease-out}
+@keyframes gridOutL{to{opacity:0;transform:translateX(-28px)}}
+@keyframes gridOutR{to{opacity:0;transform:translateX(28px)}}
+@keyframes gridInR{from{opacity:0;transform:translateX(28px)}}
+@keyframes gridInL{from{opacity:0;transform:translateX(-28px)}}
+.day{min-height:72px;border:1px solid var(--border);border-radius:10px;padding:6px;cursor:pointer;position:relative;transition:border-color .2s,background-color .3s,box-shadow .3s}
+.day:hover{border-color:var(--accent)}
+.day.other{opacity:.38}
+.day.weekend{background:var(--weekend-bg)}
+.day.cell-important{background-color:rgba(220,38,38,.14)}
+.day.cell-birthday{background-color:rgba(225,29,110,.11)}
+.day.cell-anniversary{background-color:rgba(192,38,211,.11)}
+.day.cell-holiday{background-color:rgba(22,163,74,.11)}
+[data-theme="dark"] .day.cell-important{background-color:rgba(239,68,68,.20);border-color:rgba(239,68,68,.55);box-shadow:0 0 12px rgba(239,68,68,.35);--glow-strong:rgba(239,68,68,.6)}
+[data-theme="dark"] .day.cell-birthday{background-color:rgba(225,29,110,.22);border-color:rgba(225,29,110,.55);box-shadow:0 0 12px rgba(225,29,110,.35);--glow-strong:rgba(225,29,110,.6)}
+[data-theme="dark"] .day.cell-anniversary{background-color:rgba(217,70,239,.22);border-color:rgba(217,70,239,.55);box-shadow:0 0 12px rgba(217,70,239,.35);--glow-strong:rgba(217,70,239,.6)}
+[data-theme="dark"] .day.cell-holiday{background-color:rgba(34,197,94,.22);border-color:rgba(34,197,94,.55);box-shadow:0 0 12px rgba(34,197,94,.35);--glow-strong:rgba(34,197,94,.6)}
+/* Редкое деликатное мерцание праздничных клеток в тёмной теме */
+[data-theme="dark"] .day.cell-important::after,
+[data-theme="dark"] .day.cell-birthday::after,
+[data-theme="dark"] .day.cell-anniversary::after,
+[data-theme="dark"] .day.cell-holiday::after{
+  content:'';position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;
+  box-shadow:0 0 0 0 transparent;
+  animation:cellBreathe 5s ease-in-out infinite;
+  animation-delay:var(--shim-delay,0s);
+}
+@keyframes cellBreathe{
+  0%,86%,100%{box-shadow:0 0 0 0 transparent}
+  93%{box-shadow:0 0 20px 4px var(--glow-strong,transparent)}
+}
+.day.today{background:var(--today)}
+.day.today.cell-important{background-image:linear-gradient(rgba(220,38,38,.16),rgba(220,38,38,.16))}
+.day.today.cell-birthday{background-image:linear-gradient(rgba(225,29,110,.14),rgba(225,29,110,.14))}
+.day.today.cell-anniversary{background-image:linear-gradient(rgba(192,38,211,.14),rgba(192,38,211,.14))}
+.day.today.cell-holiday{background-image:linear-gradient(rgba(22,163,74,.14),rgba(22,163,74,.14))}
+[data-theme="dark"] .day.today.cell-important{background-color:#1e2b45;background-image:linear-gradient(rgba(239,68,68,.28),rgba(239,68,68,.28))}
+[data-theme="dark"] .day.today.cell-birthday{background-color:#1e2b45;background-image:linear-gradient(rgba(225,29,110,.28),rgba(225,29,110,.28))}
+[data-theme="dark"] .day.today.cell-anniversary{background-color:#1e2b45;background-image:linear-gradient(rgba(217,70,239,.28),rgba(217,70,239,.28))}
+[data-theme="dark"] .day.today.cell-holiday{background-color:#1e2b45;background-image:linear-gradient(rgba(34,197,94,.28),rgba(34,197,94,.28))}
+.day.selected{border:2px solid var(--accent)}
+.day.picked{animation:selPulse .7s ease}
+@keyframes selPulse{0%{box-shadow:0 0 0 0 rgba(91,141,239,.5)}100%{box-shadow:0 0 0 16px rgba(91,141,239,0)}}
+.day .num{font-size:14px;font-weight:600;animation:numIn .5s ease both}
+@keyframes numIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.day .dots{position:absolute;bottom:6px;left:6px;right:6px;display:flex;flex-wrap:wrap;gap:3px}
+.day .dots span{font-size:11px;line-height:1}
+
+.panel-title{font-size:17px;margin-bottom:14px}
+.empty{color:var(--muted);font-size:14px;padding:10px 0}
+.event-card{background:var(--accent-soft);border-radius:12px;padding:12px 14px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.08);transition:background-color .4s,border-color .4s,color .4s,opacity .3s,transform .25s ease,box-shadow .25s ease}
+.event-card:hover{transform:translateY(-2px);box-shadow:0 4px 14px rgba(0,0,0,.14)}
+.event-card.ev-done{opacity:.65}
+.ev-title{font-weight:600;flex:1;min-width:120px;position:relative}
+/* Зачёркивание рисуется слева направо */
+.ev-title::after{content:'';position:absolute;left:0;top:50%;width:100%;height:2px;background:currentColor;opacity:.65;transform:translateY(-50%) scaleX(0);transform-origin:left center;transition:transform .45s ease}
+.ev-done .ev-title::after{transform:translateY(-50%) scaleX(1)}
+.event-card.ev-settle{animation:evSettle .45s ease}
+@keyframes evSettle{0%{transform:scale(1)}40%{transform:scale(.985)}100%{transform:scale(1)}}
+@keyframes evIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.ev-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ev-check{width:20px;height:20px;accent-color:var(--accent);cursor:pointer;flex-shrink:0}
+.ev-note{color:var(--muted);font-size:13px;margin-top:4px}
+.ev-meta{color:var(--muted);font-size:12px}
+.ev-price{color:var(--muted);font-size:12px;font-weight:600;white-space:nowrap}
+.ev-actions{display:flex;align-items:center;margin-top:10px}
+.ev-btn{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:8px;padding:5px 10px;font-size:14px;cursor:pointer}
+.ev-btn:hover{filter:brightness(.97)}
+.ev-btn-del{margin-left:auto;color:var(--del);border-color:var(--del)}
+.ev-btn-del:hover{background:rgba(220,38,38,.08)}
+.ev-btn-edit{font-size:15px;font-weight:600;padding:7px 18px}
+.ev-btn-up,.ev-btn-down{padding:5px 8px}
+.ev-btn-up{margin-left:14px}
+.ev-btn-down{margin-left:4px}
+.form-toggle{width:100%;border:none;background:var(--accent);color:#fff;border-radius:10px;padding:10px;font-size:15px;cursor:pointer;margin-bottom:12px}
+.drag-over{border-top:2px dashed var(--accent)}
+.dragging{opacity:.45}
+
+/* Секции-карточки: без собственного паддинга, чтобы работал паддинг .card */
+.upcoming,.shopping,.income{max-width:1200px;margin:0 auto 20px}
+.income-body{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-top:4px}
+.income-value{font-size:28px;font-weight:700;letter-spacing:.3px}
+.income-sub{color:var(--muted);font-size:14px;line-height:1.5}
+.up-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.up-item{border:1px solid var(--border);border-radius:10px;padding:8px 12px;font-size:14px;cursor:pointer;background:var(--bg);color:var(--text)}
+.up-item:hover{border-color:var(--accent)}
+.up-item .up-date{color:var(--muted);font-size:12px;display:block}
+.up-item .up-sub{color:var(--muted);font-size:12px;display:block;margin-top:2px}
+
+/* Цветная подсветка ближайших событий */
+.up-item.up-birthday{background:rgba(225,29,110,.10);border-color:rgba(225,29,110,.45)}
+.up-item.up-birthday .up-date{color:#e11d6f}
+.up-item.up-anniversary{background:rgba(192,38,211,.10);border-color:rgba(192,38,211,.45)}
+.up-item.up-anniversary .up-date{color:#c026d3}
+.up-item.up-holiday{background:rgba(22,163,74,.10);border-color:rgba(22,163,74,.45)}
+.up-item.up-holiday .up-date{color:#16a34a}
+.up-item.up-important{background:rgba(220,38,38,.10);border-color:rgba(220,38,38,.5)}
+.up-item.up-important .up-date{color:#dc2626}
+[data-theme="dark"] .up-item.up-birthday{background:rgba(225,29,110,.20);box-shadow:0 0 10px rgba(225,29,110,.35)}
+[data-theme="dark"] .up-item.up-anniversary{background:rgba(217,70,239,.20);box-shadow:0 0 10px rgba(217,70,239,.35)}
+[data-theme="dark"] .up-item.up-holiday{background:rgba(34,197,94,.20);box-shadow:0 0 10px rgba(34,197,94,.35)}
+[data-theme="dark"] .up-item.up-important{background:rgba(239,68,68,.20);box-shadow:0 0 10px rgba(239,68,68,.45)}
+[data-theme="dark"] .up-item.up-birthday .up-date{color:#fb7199}
+[data-theme="dark"] .up-item.up-anniversary .up-date{color:#e879f9}
+[data-theme="dark"] .up-item.up-holiday .up-date{color:#4ade80}
+[data-theme="dark"] .up-item.up-important .up-date{color:#f87171}
+
+.shop-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;background:none;border:none;color:var(--text);font-size:17px;font-weight:600;cursor:pointer;padding:2px 0 14px;text-align:left}
+.shop-chev{font-size:14px;color:var(--muted);transition:transform .2s}
+.shop-chev.closed{transform:rotate(-90deg)}
+.shop-body{border-top:1px solid var(--border);padding-top:14px}
+.shop-body.closed{display:none}
+.shop-addrow{display:flex;gap:8px;margin-bottom:12px}
+.shop-addrow input{flex:1;min-width:0;border:1px solid var(--border);border-radius:10px;padding:9px 12px;background:var(--bg);color:var(--text);font-size:14px}
+.shop-addbtn{border:none;background:var(--accent);color:#fff;border-radius:10px;padding:9px 16px;font-size:15px;cursor:pointer;flex-shrink:0}
+.shop-addbtn:hover{filter:brightness(1.05)}
+.shop-item{display:flex;align-items:center;gap:10px;border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin-bottom:8px;background:var(--bg);transition:opacity .2s,background-color .4s,border-color .4s}
+.shop-item.done{opacity:.55}
+.shop-item.done .shop-text{text-decoration:line-through;color:var(--muted)}
+.shop-check{width:20px;height:20px;accent-color:var(--accent);cursor:pointer;flex-shrink:0}
+.shop-text{flex:1;min-width:0;word-break:break-word;font-size:14px}
+.shop-btn{border:none;background:none;color:var(--text);font-size:15px;cursor:pointer;padding:4px 6px;border-radius:6px;flex-shrink:0}
+.shop-btn:hover{background:var(--accent-soft)}
+.shop-btn.shop-del{color:var(--del)}
+.shop-edit-input{flex:1;min-width:0;border:1px solid var(--accent);border-radius:8px;padding:6px 8px;background:var(--card);color:var(--text);font-size:14px}
+
+.footer-bar{max-width:1200px;margin:6px auto 30px;padding:0 16px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.footer-love{max-width:1200px;margin:-18px auto 34px;padding:0 16px;text-align:center;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:30px;color:var(--text);opacity:.8;letter-spacing:.4px}
+.footer-bar button{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:10px;padding:9px 18px;font-size:14px;cursor:pointer}
+.footer-bar button:hover{border-color:var(--accent)}
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;align-items:center;justify-content:center;padding:16px}
+.modal-backdrop.open{display:flex}
+.modal{background:var(--card);border-radius:14px;padding:18px;width:100%;max-width:440px;max-height:85vh;overflow:auto}
+.modal h3{margin-bottom:12px;font-size:18px}
+.modal label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+.modal input,.modal select,.modal textarea{width:100%;border:1px solid var(--border);border-radius:8px;padding:8px;background:var(--bg);color:var(--text);font-size:14px}
+.modal input[type="radio"]{width:auto}
+.modal textarea{resize:vertical;min-height:44px}
+.modal .radio-group{border:1px solid var(--border);border-radius:10px;padding:10px;margin-top:8px}
+.modal .radio-group div{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px;color:var(--text);cursor:pointer}
+.modal .radio-group label{flex:1;margin:0;color:var(--text);cursor:pointer}
+.modal-actions{display:flex;gap:10px;margin-top:14px}
+.modal-actions button{flex:1;border:none;border-radius:10px;padding:10px;font-size:15px;cursor:pointer}
+.btn-cancel{background:var(--bg);color:var(--text);border:1px solid var(--border)}
+.btn-save{background:var(--accent);color:#fff}
+.btn-del{background:var(--del);color:#fff}
+.error-banner{display:none;background:var(--banner);color:#fff;padding:10px 16px;font-size:14px;border-radius:0 0 10px 10px}
+.error-banner.show{display:block}
+.hint{color:var(--muted);font-size:13px;margin-bottom:8px}
+
+/* Уважение к системной настройке «уменьшить движение» */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+@media(max-width:700px){
+  .layout{gap:14px;padding:0 12px}
+  .day{min-height:56px}
+  .header h1{font-size:17px}
+  .card{padding:18px 16px}
+  .upcoming,.shopping,.income{margin-bottom:14px}
+}
+</style>
+</head>
+<body>
+<div class="error-banner" id="errorBanner"></div>
+<header class="header">
+  <div>
+    <h1 id="headerDate"></h1>
+    <div class="header-sub" id="headerSub"></div>
+  </div>
+  <button class="theme-btn" id="themeBtn" title="Переключить тему">🌙</button>
+</header>
+
+<div class="layout">
+  <div class="card cal-card">
+    <div class="cal-head">
+      <div class="nav-btns">
+        <button id="prevM" title="Предыдущий месяц">‹</button>
+        <button id="todayBtn">Сегодня</button>
+        <button id="nextM" title="Следующий месяц">›</button>
+      </div>
+      <div class="mtitle-wrap" id="mtitleWrap">
+        <button class="mtitle-btn" id="mtitleBtn" title="Выбрать месяц и год"><span id="monthTitle"></span><span class="mchev" id="mchev">▾</span></button>
+        <div class="mypicker" id="myPanel">
+          <div class="my-tabs">
+            <button id="tabMonths" class="active" type="button">Месяц</button>
+            <button id="tabYears" type="button">Год</button>
+          </div>
+          <div class="my-months" id="myMonths"></div>
+          <div class="my-years" id="myYears" style="display:none"></div>
+        </div>
+      </div>
+    </div>
+    <div class="weekdays">
+      <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div class="we">Сб</div><div class="we">Вс</div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="card day-card">
+    <div class="panel-title" id="dayPanelTitle"></div>
+    <button class="form-toggle" id="addOpenBtn">+ Добавить событие</button>
+    <div id="dayEvents"></div>
+  </div>
+</div>
+
+<div class="income card" id="incomeCard">
+  <div class="panel-title" id="incomeTitle">💰 Доход за месяц</div>
+  <div class="income-body" id="incomeBody"></div>
+</div>
+
+<div class="upcoming card" id="upcomingCard">
+  <div class="panel-title">🎉 Ближайшие события</div>
+  <div class="up-list" id="upList"></div>
+</div>
+
+<div class="shopping card" id="shoppingCard">
+  <button class="shop-toggle" id="shopToggle"><span>🛒 Список покупок</span><span class="shop-chev" id="shopChev">▾</span></button>
+  <div class="shop-body" id="shopBody">
+    <div class="shop-addrow">
+      <input id="shopInput" maxlength="120" placeholder="Что купить?">
+      <button class="shop-addbtn" id="shopAdd">＋ Добавить</button>
+    </div>
+    <div id="shopList"></div>
+  </div>
+</div>
+
+<div class="footer-bar">
+  <button id="saveBackup">⬇ Сохранить копию</button>
+  <button id="loadBackup">⬆ Загрузить копию</button>
+  <button id="openSettings">⚙️ Настройки</button>
+  <input type="file" id="backupFile" accept=".json" style="display:none">
+</div>
+
+<div class="footer-love" id="footerLove" style="display:none"><em>Любимой Карине</em></div>
+
+<div class="modal-backdrop" id="addBackdrop">
+  <div class="modal">
+    <h3>Новое событие</h3>
+    <div class="hint" id="addDateHint"></div>
+    <label>Название</label><input id="aTitle" maxlength="80">
+    <div class="row" style="display:flex;gap:10px">
+      <div style="flex:1"><label>Категория</label><select id="aCategory"></select></div>
+      <div style="flex:1"><label>Время</label><input id="aTime" type="time"></div>
+    </div>
+    <div id="aYearWrap" style="display:none"><label id="aYearLabel">Год (необязательно)</label><input id="aYear" type="number" min="1900" max="2100" placeholder="например, 1995"></div>
+    <div id="aPriceWrap" style="display:none"><label>Цена занятия, ₽</label><input id="aPrice" type="number" min="0" step="100" value="1000"></div>
+    <label>Заметка (необязательно)</label><textarea id="aNote" maxlength="300"></textarea>
+    <label>Повтор</label>
+    <select id="aRepeat">
+      <option value="none">Без повтора</option>
+      <option value="weekly">Каждую неделю</option>
+      <option value="monthly">Каждый месяц</option>
+      <option value="yearly">Каждый год</option>
+      <option value="daily">Каждый день</option>
+    </select>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="addCancel">Отмена</button>
+      <button class="btn-save" id="addSave">Добавить</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="editBackdrop">
+  <div class="modal">
+    <h3>Редактирование события</h3>
+    <label>Название</label><input id="eTitle" maxlength="80">
+    <div class="row" style="display:flex;gap:10px">
+      <div style="flex:1"><label>Категория</label><select id="eCategory"></select></div>
+      <div style="flex:1"><label>Время</label><input id="eTime" type="time"></div>
+    </div>
+    <div id="eYearWrap" style="display:none"><label id="eYearLabel">Год (необязательно)</label><input id="eYear" type="number" min="1900" max="2100" placeholder="например, 1995"></div>
+    <div id="ePriceWrap" style="display:none"><label>Цена занятия, ₽</label><input id="ePrice" type="number" min="0" step="100" value="1000"></div>
+    <label>Заметка</label><textarea id="eNote" maxlength="300"></textarea>
+    <label>Повтор</label>
+    <select id="eRepeat">
+      <option value="none">Без повтора</option>
+      <option value="weekly">Каждую неделю</option>
+      <option value="monthly">Каждый месяц</option>
+      <option value="yearly">Каждый год</option>
+      <option value="daily">Каждый день</option>
+    </select>
+    <div class="radio-group" id="scopeGroup" style="display:none">
+      <div><input type="radio" name="scope" id="scopeAll" value="all" checked><label for="scopeAll">Изменить во всех датах</label></div>
+      <div><input type="radio" name="scope" id="scopeOne" value="one"><label for="scopeOne">Изменить только в этот день</label></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="editCancel">Отмена</button>
+      <button class="btn-save" id="editSave">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="delBackdrop">
+  <div class="modal">
+    <h3>Удаление события</h3>
+    <div class="radio-group" id="delScopeGroup">
+      <div><input type="radio" name="delscope" id="delAll" value="all" checked><label for="delAll">Удалить во всех датах</label></div>
+      <div><input type="radio" name="delscope" id="delOne" value="one"><label for="delOne">Удалить только в этот день</label></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="delCancel">Отмена</button>
+      <button class="btn-del" id="delConfirm">Удалить</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="setBackdrop">
+  <div class="modal">
+    <h3>Настройки</h3>
+    <label>Имя</label><input id="sName" maxlength="40" placeholder="например, Карина">
+    <label>Пол</label>
+    <select id="sGender">
+      <option value="">Не указан</option>
+      <option value="female">Женский</option>
+      <option value="male">Мужской</option>
+    </select>
+    <label>День рождения</label><input id="sBirthday" type="date">
+    <label>Годовщина свадьбы</label><input id="sAnniversary" type="date">
+    <div class="hint" style="margin-top:10px">В сам день рождения и годовщину шапка покажет поздравление вместо даты.</div>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="setCancel">Отмена</button>
+      <button class="btn-save" id="setSave">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var CATS = [
+  {id:'lesson',      name:'Занятие',       icon:'📓', color:'#3b82f6'},
+  {id:'show',        name:'Показ',         icon:'🏢', color:'#0d9488'},
+  {id:'birthday',    name:'День рождения', icon:'🎂', color:'#e11d6f'},
+  {id:'anniversary', name:'Годовщина',     icon:'💍', color:'#c026d3'},
+  {id:'event',       name:'Событие',       icon:'✏️', color:'#8b5cf6'},
+  {id:'holiday',     name:'Праздник',      icon:'🎉', color:'#16a34a'},
+  {id:'important',   name:'Важное дело',   icon:'🔥', color:'#dc2626'},
+  {id:'other',       name:'Другое',        icon:'📎', color:'#6b7280'}
+];
+var LEGACY = {'task':'lesson','duty':'other','work':'show'};
+var YEAR_CATS = {birthday:1, anniversary:1};
+var CAT_PRIO = {important:4, birthday:3, anniversary:2, holiday:1};
+var UP_HIGHLIGHT = {birthday:1, anniversary:1, holiday:1, important:1};
+var DEFAULT_PRICE = 1000;
+function catOf(id){
+  for(var i=0;i<CATS.length;i++) if(CATS[i].id===id) return CATS[i];
+  return CATS[CATS.length-1];
+}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function pad(n){return (n<10?'0':'')+n;}
+function fmt(y,m,d){return y+'-'+pad(m+1)+'-'+pad(d);}
+function fmtRu(ds){var p=ds.split('-');return p[2]+'.'+p[1]+'.'+p[0];}
+function parseDs(ds){var p=ds.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
+function yearsWord(n){
+  var n10=n%10, n100=n%100;
+  if(n10===1&&n100!==11) return 'год';
+  if(n10>=2&&n10<=4&&(n100<12||n100>14)) return 'года';
+  return 'лет';
+}
+function plural(n, one, few, many){
+  var n10=n%10, n100=n%100;
+  if(n10===1&&n100!==11) return one;
+  if(n10>=2&&n10<=4&&(n100<12||n100>14)) return few;
+  return many;
+}
+function money(n){
+  var s=String(Math.round(n));
+  return s.replace(/\B(?=(\d{3})+(?!\d))/g,'\u00A0')+' ₽';
+}
+
+var storeKey='myCalendarEvents', themeKey='myCalendarTheme', shopKey='myShoppingList', setKey='myCalendarSettings';
+var events=[], selDate=null, viewYear, viewMonth;
+var editCtx=null, delCtx=null, dragFrom=-1;
+
+function cleanEvent(ev, idx){
+  if(LEGACY[ev.category]) ev.category=LEGACY[ev.category];
+  if(!catOf(ev.category)) ev.category='other';
+  ev.title=String(ev.title||'Без названия');
+  ev.note=String(ev.note||'');
+  ev.time=String(ev.time||'');
+  ev.repeat=ev.repeat||'none';
+  if(['none','weekly','monthly','daily'].indexOf(ev.repeat)<0 && ev.repeat!=='yearly') ev.repeat='none';
+  if(!ev.overrides||typeof ev.overrides!=='object'||Array.isArray(ev.overrides)) ev.overrides={};
+  if(!Array.isArray(ev.exdates)) ev.exdates=[];
+  if(!ev.done||typeof ev.done!=='object'||Array.isArray(ev.done)) ev.done={};
+  var p=parseInt(ev.price,10); ev.price=(isNaN(p)||p<0)?DEFAULT_PRICE:p;
+  if(!ev.id) ev.id='ev'+Date.now()+idx;
+  return ev;
+}
+
+try{
+  var raw=localStorage.getItem(storeKey);
+  if(raw){
+    var arr=JSON.parse(raw);
+    if(Array.isArray(arr)){
+      for(var i=0;i<arr.length;i++){
+        var e=arr[i];
+        if(!e||typeof e!=='object') continue;
+        if(!e.date||!/^\d{4}-\d{2}-\d{2}$/.test(e.date)) continue;
+        events.push(cleanEvent(e, i));
+      }
+    }
+  }
+}catch(err){ showBanner('Не удалось прочитать сохранённые записи: '+err.message); }
+
+var settings={name:'', gender:'', birthday:'', anniversary:''};
+try{
+  var sraw=localStorage.getItem(setKey);
+  if(sraw){
+    var sp=JSON.parse(sraw);
+    if(sp&&typeof sp==='object'){
+      settings.name=String(sp.name||'').trim().slice(0,40);
+      settings.gender=(sp.gender==='female'||sp.gender==='male')?sp.gender:'';
+      settings.birthday=/^\d{4}-\d{2}-\d{2}$/.test(sp.birthday)?sp.birthday:'';
+      settings.anniversary=/^\d{4}-\d{2}-\d{2}$/.test(sp.anniversary)?sp.anniversary:'';
+    }
+  }
+}catch(e){}
+
+function persist(){ try{ localStorage.setItem(storeKey, JSON.stringify(events)); }catch(err){ showBanner('Не удалось сохранить записи: '+err.message); } }
+function persistSettings(){ try{ localStorage.setItem(setKey, JSON.stringify(settings)); }catch(e){} }
+function showBanner(msg){ var b=document.getElementById('errorBanner'); b.textContent=msg; b.classList.add('show'); }
+window.addEventListener('error', function(ev){ try{ showBanner('Ошибка: '+(ev.message||'неизвестная')); }catch(e){} });
+
+/* ---- Theme ---- */
+var themeBtn=document.getElementById('themeBtn');
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme', t);
+  themeBtn.textContent = t==='dark' ? '☀️' : '🌙';
+  try{ localStorage.setItem(themeKey, t); }catch(e){}
+}
+(function(){
+  var saved=null;
+  try{ saved=localStorage.getItem(themeKey); }catch(e){}
+  if(saved==='dark'||saved==='light'){ applyTheme(saved); }
+  else if(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches){ applyTheme('dark'); }
+  else { applyTheme('light'); }
+})();
+themeBtn.addEventListener('click', function(){
+  var next=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+  themeBtn.classList.add('spin');
+  setTimeout(function(){ applyTheme(next); },260);
+  setTimeout(function(){
+    themeBtn.style.transition='none';
+    themeBtn.classList.remove('spin');
+    void themeBtn.offsetWidth;
+    themeBtn.style.transition='';
+  },560);
+});
+
+/* ---- Header date and greetings ---- */
+var MONTHS=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+var MONTHS_GEN=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+var WDS=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+function lastSunday(y,m){ var d=new Date(y,m+1,0); d.setDate(d.getDate()-d.getDay()); return d; }
+function nthWeekday(y,m,wd,n){ var d=new Date(y,m,1); var off=(d.getDay()-wd+7)%7; d.setDate(1+off+(n-1)*7); return d; }
+function holidayFor(ds){
+  var dt=parseDs(ds), y=dt.getFullYear(), mo=dt.getMonth(), da=dt.getDate();
+  var g=settings.gender;
+  var dm=lastSunday(y,10);
+  if(mo===10&&da===dm.getDate()&&g==='female') return {text:'С днём матери!', cls:'greet-holiday'};
+  var df=nthWeekday(y,9,0,3);
+  if(mo===9&&da===df.getDate()&&g==='male') return {text:'С днём отца!', cls:'greet-holiday'};
+  if(mo===2&&da===8&&g==='female') return {text:'С 8 марта!', cls:'greet-holiday'};
+  if(mo===1&&da===23&&g==='male') return {text:'С 23 февраля!', cls:'greet-holiday'};
+  if(mo===9&&da===5) return {text:'С днём учителя!', cls:'greet-holiday'};
+  return null;
+}
+function greetingText(base){
+  var name=(settings.name||'').trim();
+  return name ? base.replace('!', ', '+name+'!') : base;
+}
+function renderHeader(){
+  var t=new Date();
+  var ds=fmt(t.getFullYear(),t.getMonth(),t.getDate());
+  var el=document.getElementById('headerDate');
+  var sub=document.getElementById('headerSub');
+  var name=(settings.name||'').trim();
+  el.classList.remove('greet-birthday','greet-anniversary','greet-holiday');
+  sub.textContent='';
+  if(settings.birthday && settings.birthday===ds){
+    el.textContent = greetingText('С днём рождения!');
+    el.classList.add('greet-birthday');
+    var byear=parseInt(settings.birthday.split('-')[0],10);
+    if(byear>1900){ var age=t.getFullYear()-byear; sub.textContent='Сегодня вам исполняется '+age+' '+yearsWord(age); }
+    document.title='С днём рождения!';
+  } else if(settings.anniversary && settings.anniversary===ds){
+    el.textContent = greetingText('С годовщиной свадьбы!');
+    el.classList.add('greet-anniversary');
+    var ayear=parseInt(settings.anniversary.split('-')[0],10);
+    if(ayear>1900){ var ya=t.getFullYear()-ayear; sub.textContent='Сегодня '+ya+' '+yearsWord(ya)+' вместе'; }
+    document.title='С годовщиной свадьбы!';
+  } else {
+    var hol=holidayFor(ds);
+    if(hol&&hol.text){
+      el.textContent=greetingText(hol.text);
+      el.classList.add(hol.cls||'greet-holiday');
+      document.title=hol.text;
+    } else {
+      var w=WDS[t.getDay()];
+      el.textContent=w.charAt(0).toUpperCase()+w.slice(1)+', '+t.getDate()+' '+MONTHS_GEN[t.getMonth()];
+      document.title='Мой календарь';
+    }
+  }
+  var love=document.getElementById('footerLove');
+  if(love) love.style.display = (name.toLowerCase()==='карина') ? 'block' : 'none';
+}
+
+/* ---- Settings modal ---- */
+var setBackdrop=document.getElementById('setBackdrop');
+document.getElementById('openSettings').addEventListener('click', function(){
+  document.getElementById('sName').value=settings.name||'';
+  document.getElementById('sGender').value=settings.gender||'';
+  document.getElementById('sBirthday').value=settings.birthday||'';
+  document.getElementById('sAnniversary').value=settings.anniversary||'';
+  setBackdrop.classList.add('open');
+});
+document.getElementById('setCancel').addEventListener('click', function(){ setBackdrop.classList.remove('open'); });
+setBackdrop.addEventListener('click', function(e){ if(e.target===setBackdrop) setBackdrop.classList.remove('open'); });
+document.getElementById('setSave').addEventListener('click', function(){
+  settings={
+    name:document.getElementById('sName').value.trim().slice(0,40),
+    gender:document.getElementById('sGender').value||'',
+    birthday:document.getElementById('sBirthday').value||'',
+    anniversary:document.getElementById('sAnniversary').value||''
+  };
+  persistSettings();
+  setBackdrop.classList.remove('open');
+  renderHeader();
+});
+
+/* ---- Occurrence logic ---- */
+function occursOn(ev, ds){
+  if(!ev.repeat || ev.repeat==='none') return ev.date===ds;
+  var bd=parseDs(ev.date), dt=parseDs(ds);
+  if(dt<bd) return false;
+  if(ev.repeat==='daily') return true;
+  if(ev.repeat==='weekly') return bd.getDay()===dt.getDay();
+  if(ev.repeat==='monthly') return bd.getDate()===dt.getDate();
+  if(ev.repeat==='yearly') return bd.getDate()===dt.getDate() && bd.getMonth()===dt.getMonth();
+  return false;
+}
+function eventsFor(ds){
+  var res=[];
+  for(var i=0;i<events.length;i++){
+    var ev=events[i];
+    if((ev.exdates||[]).indexOf(ds)>=0) continue;
+    if(!occursOn(ev, ds)) continue;
+    var view={};
+    for(var k in ev) view[k]=ev[k];
+    var ov=ev.overrides && ev.overrides[ds];
+    if(ov){ for(var k2 in ov) view[k2]=ov[k2]; }
+    view._base=ev;
+    res.push(view);
+  }
+  return res;
+}
+
+/* ---- Calendar ---- */
+var grid=document.getElementById('grid');
+function renderCalendar(){
+  document.getElementById('monthTitle').textContent=MONTHS[viewMonth]+' '+viewYear;
+  grid.innerHTML='';
+  var first=new Date(viewYear,viewMonth,1);
+  var offset=(first.getDay()+6)%7;
+  var dim=new Date(viewYear,viewMonth+1,0).getDate();
+  var prevDim=new Date(viewYear,viewMonth,0).getDate();
+  var today=new Date(); var tStr=fmt(today.getFullYear(),today.getMonth(),today.getDate());
+  var cells=offset+dim; while(cells%7!==0) cells++;
+  for(var i=0;i<cells;i++){
+    var cell=document.createElement('div'); cell.className='day';
+    var y=viewYear,m=viewMonth,d;
+    if(i<offset){ d=prevDim-offset+1+i; m--; if(m<0){m=11;y--;} cell.classList.add('other'); }
+    else if(i>=offset+dim){ d=i-offset-dim+1; m++; if(m>11){m=0;y++;} cell.classList.add('other'); }
+    else { d=i-offset+1; }
+    var ds=fmt(y,m,d);
+    var dow=parseDs(ds).getDay();
+    if(dow===0||dow===6) cell.classList.add('weekend');
+    if(ds===tStr) cell.classList.add('today');
+    var num=document.createElement('div'); num.className='num'; num.textContent=d;
+    num.style.animationDelay=(i*14)+'ms';
+    cell.appendChild(num);
+    var evs=eventsFor(ds);
+    if(evs.length){
+      var best=null;
+      for(var j=0;j<evs.length;j++){
+        var cc=evs[j].category;
+        if(CAT_PRIO[cc]&&(!best||CAT_PRIO[cc]>CAT_PRIO[best])) best=cc;
+      }
+      if(best){
+        cell.classList.add('cell-'+best);
+        cell.style.setProperty('--shim-delay', (-(i%7)*0.7).toFixed(2)+'s');
+      }
+      var dots=document.createElement('div'); dots.className='dots';
+      var shown=0;
+      for(var j2=0;j2<evs.length&&shown<4;j2++){
+        if(evs[j2].category==='lesson') continue;
+        var sp=document.createElement('span'); sp.textContent=catOf(evs[j2].category).icon; dots.appendChild(sp); shown++;
+      }
+      if(dots.childNodes.length) cell.appendChild(dots);
+    }
+    if(selDate===ds) cell.classList.add('selected');
+    (function(dsv){ cell.addEventListener('click', function(){ selectDay(dsv); }); })(ds);
+    grid.appendChild(cell);
+  }
+}
+function selectDay(ds){
+  selDate=ds;
+  var dt=parseDs(ds);
+  viewYear=dt.getFullYear(); viewMonth=dt.getMonth();
+  renderAll();
+  var sc=grid.querySelector('.day.selected');
+  if(sc) sc.classList.add('picked');
+  var panel=document.querySelector('.day-card');
+  if(panel && window.innerWidth<700) panel.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function flipMonth(dir){
+  if(flipping) return; flipping=true;
+  grid.classList.add(dir<0?'grid-out-left':'grid-out-right');
+  setTimeout(function(){
+    viewMonth+=dir;
+    if(viewMonth<0){viewMonth=11;viewYear--;}
+    if(viewMonth>11){viewMonth=0;viewYear++;}
+    renderAll();
+    grid.classList.remove('grid-out-left','grid-out-right');
+    grid.classList.add(dir<0?'grid-in-left':'grid-in-right');
+    setTimeout(function(){
+      grid.classList.remove('grid-in-left','grid-in-right');
+      flipping=false;
+    },420);
+  },200);
+}
+var flipping=false;
+
+/* ---- Панель выбора месяца и года ---- */
+var myPanel=document.getElementById('myPanel');
+var myMonthsEl=document.getElementById('myMonths');
+var myYearsEl=document.getElementById('myYears');
+var mtitleBtn=document.getElementById('mtitleBtn');
+var mchev=document.getElementById('mchev');
+var tabMonths=document.getElementById('tabMonths');
+var tabYears=document.getElementById('tabYears');
+var YEAR_FROM=2026, YEAR_TO=2040;
+var pickerOpen=false;
+
+function buildMonthGrid(){
+  myMonthsEl.innerHTML='';
+  for(var m=0;m<12;m++){
+    (function(mm){
+      var b=document.createElement('button');
+      b.type='button';
+      b.textContent=MONTHS[mm];
+      if(mm===viewMonth) b.classList.add('current');
+      b.addEventListener('click', function(){
+        viewMonth=mm;
+        closePicker();
+        renderAll();
+      });
+      myMonthsEl.appendChild(b);
+    })(m);
+  }
+}
+function buildYearList(){
+  myYearsEl.innerHTML='';
+  for(var y=YEAR_FROM;y<=YEAR_TO;y++){
+    (function(yr){
+      var b=document.createElement('button');
+      b.type='button';
+      b.textContent=yr;
+      if(yr===viewYear) b.classList.add('current');
+      b.addEventListener('click', function(){
+        viewYear=yr;
+        closePicker();
+        renderAll();
+      });
+      myYearsEl.appendChild(b);
+    })(y);
+  }
+}
+function setTab(t){
+  tabMonths.classList.toggle('active', t==='months');
+  tabYears.classList.toggle('active', t==='years');
+  myMonthsEl.style.display = t==='months' ? 'grid' : 'none';
+  myYearsEl.style.display = t==='years' ? 'block' : 'none';
+  if(t==='years'){
+    var cur=myYearsEl.querySelector('.current');
+    if(cur) myYearsEl.scrollTop = Math.max(0, cur.offsetTop - myYearsEl.clientHeight/2 + cur.offsetHeight/2);
+  }
+}
+function openPicker(){
+  buildMonthGrid();
+  buildYearList();
+  setTab('months');
+  myPanel.classList.add('open');
+  mchev.classList.add('open');
+  pickerOpen=true;
+}
+function closePicker(){
+  myPanel.classList.remove('open');
+  mchev.classList.remove('open');
+  pickerOpen=false;
+}
+mtitleBtn.addEventListener('click', function(e){ e.stopPropagation(); if(pickerOpen) closePicker(); else openPicker(); });
+tabMonths.addEventListener('click', function(){ setTab('months'); });
+tabYears.addEventListener('click', function(){ setTab('years'); });
+document.addEventListener('click', function(e){ if(pickerOpen && !myPanel.contains(e.target)) closePicker(); });
+document.addEventListener('keydown', function(e){ if(e.key==='Escape' && pickerOpen) closePicker(); });
+
+/* ---- Day panel ---- */
+var dayEventsEl=document.getElementById('dayEvents');
+function renderDayPanel(){
+  var el=document.getElementById('dayPanelTitle');
+  if(!selDate){ el.textContent='Выберите день'; dayEventsEl.innerHTML=''; return; }
+  var dt=parseDs(selDate);
+  var wd=['вс','пн','вт','ср','чт','пт','сб'][dt.getDay()];
+  el.textContent='События: '+dt.getDate()+' '+MONTHS[dt.getMonth()].toLowerCase()+' '+dt.getFullYear()+' ('+wd+')';
+  dayEventsEl.innerHTML='';
+  var evs=eventsFor(selDate);
+  if(!evs.length){
+    var em=document.createElement('div'); em.className='empty'; em.textContent='На этот день записей нет.'; dayEventsEl.appendChild(em);
+  }
+  evs.forEach(function(ev, idx){
+    var c=catOf(ev.category);
+    var card=document.createElement('div'); card.className='event-card'; card.setAttribute('data-idx', idx);
+    card.setAttribute('draggable','true');
+    card.style.borderLeft='4px solid '+c.color;
+    /* каскадное появление карточек */
+    card.style.animation='evIn .4s cubic-bezier(.2,.7,.3,1) both';
+    card.style.animationDelay=(idx*40)+'ms';
+    var isLesson=(ev.category==='lesson');
+    var isDone=isLesson && !!(ev._base.done && ev._base.done[selDate]);
+    if(isDone) card.classList.add('ev-done');
+    var top=document.createElement('div'); top.className='ev-top';
+    if(isLesson){
+      var chk=document.createElement('input'); chk.type='checkbox'; chk.className='ev-check';
+      chk.checked=isDone; chk.title='Проведено';
+      chk.addEventListener('change', function(){
+        if(!ev._base.done) ev._base.done={};
+        if(chk.checked) ev._base.done[selDate]=true; else delete ev._base.done[selDate];
+        persist();
+        card.classList.toggle('ev-done', chk.checked);
+        card.classList.remove('ev-settle'); void card.offsetWidth;
+        card.classList.add('ev-settle');
+        renderIncome();
+      });
+      top.appendChild(chk);
+    }
+    var ic=document.createElement('span'); ic.textContent=c.icon; top.appendChild(ic);
+    var t=document.createElement('div'); t.className='ev-title'; t.textContent=ev.title; top.appendChild(t);
+    if(isLesson){
+      var pr=document.createElement('span'); pr.className='ev-price';
+      var pp=parseInt(ev.price,10); if(isNaN(pp)||pp<0) pp=DEFAULT_PRICE;
+      pr.textContent=money(pp); top.appendChild(pr);
+    }
+    if(ev.repeat&&ev.repeat!=='none'){ var rp=document.createElement('span'); rp.className='ev-meta'; rp.textContent='↻ '+(ev.repeat==='weekly'?'каждую неделю':ev.repeat==='monthly'?'каждый месяц':ev.repeat==='yearly'?'каждый год':'каждый день'); top.appendChild(rp); }
+    if(ev.time){ var tm=document.createElement('span'); tm.className='ev-meta'; tm.textContent=ev.time; top.appendChild(tm); }
+    card.appendChild(top);
+    if(ev.note){ var nt=document.createElement('div'); nt.className='ev-note'; nt.textContent=ev.note; card.appendChild(nt); }
+    var yr=parseInt(ev.byear,10);
+    var dy=dt.getFullYear();
+    if(YEAR_CATS[ev.category]&&yr>1900&&yr<=dy){
+      var age=dy-yr;
+      var al=document.createElement('div'); al.className='ev-note';
+      al.textContent=ev.category==='birthday' ? ('🎂 Исполняется '+age+' '+yearsWord(age)) : (age+' '+yearsWord(age)+' вместе');
+      card.appendChild(al);
+    }
+    var act=document.createElement('div'); act.className='ev-actions';
+    var up=document.createElement('button'); up.className='ev-btn ev-btn-up'; up.textContent='↑'; up.title='Выше';
+    var down=document.createElement('button'); down.className='ev-btn ev-btn-down'; down.textContent='↓'; down.title='Ниже';
+    var ed=document.createElement('button'); ed.className='ev-btn ev-btn-edit'; ed.textContent='✏️ Редактировать'; ed.title='Редактировать';
+    var del=document.createElement('button'); del.className='ev-btn ev-btn-del'; del.textContent='🗑'; del.title='Удалить';
+    act.appendChild(up); act.appendChild(down); act.appendChild(ed); act.appendChild(del);
+    card.appendChild(act);
+    up.addEventListener('click', function(){ move(idx,-1); });
+    down.addEventListener('click', function(){ move(idx,1); });
+    ed.addEventListener('click', function(){ openEdit(ev, selDate); });
+    del.addEventListener('click', function(){ openDelete(ev, selDate); });
+    card.addEventListener('dragstart', function(e){ dragFrom=idx; card.classList.add('dragging'); try{ e.dataTransfer.setData('text/plain',''); }catch(x){} });
+    card.addEventListener('dragend', function(){ card.classList.remove('dragging'); });
+    card.addEventListener('dragover', function(e){ e.preventDefault(); card.classList.add('drag-over'); });
+    card.addEventListener('dragleave', function(){ card.classList.remove('drag-over'); });
+    card.addEventListener('drop', function(e){ e.preventDefault(); card.classList.remove('drag-over'); if(dragFrom>=0&&dragFrom!==idx){ moveList(dragFrom, idx); } });
+    dayEventsEl.appendChild(card);
+  });
+}
+function move(idx, dir){
+  var evs=eventsFor(selDate); if(idx+dir<0||idx+dir>=evs.length) return;
+  var a=evs[idx]._base, b=evs[idx+dir]._base;
+  var ia=events.indexOf(a), ib=events.indexOf(b);
+  if(ia>=0&&ib>=0){ events[ia]=b; events[ib]=a; persist(); renderAll(); }
+}
+function moveList(from, to){
+  var evs=eventsFor(selDate);
+  var item=evs[from]._base;
+  events.splice(events.indexOf(item),1);
+  evs=eventsFor(selDate);
+  var ti = events.indexOf(evs[to]._base);
+  events.splice(to>from ? ti+1 : ti, 0, item);
+  persist(); renderAll();
+}
+
+/* ---- Category selects, year and price fields ---- */
+function fillCatSelect(sel){
+  sel.innerHTML='';
+  for(var i=0;i<CATS.length;i++){ var o=document.createElement('option'); o.value=CATS[i].id; o.textContent=CATS[i].icon+' '+CATS[i].name; sel.appendChild(o); }
+}
+fillCatSelect(document.getElementById('aCategory'));
+fillCatSelect(document.getElementById('eCategory'));
+function parseYearInput(v){
+  var yr=parseInt(v,10);
+  return (yr>1900&&yr<2100) ? yr : null;
+}
+function parsePriceInput(v){
+  var p=parseInt(v,10);
+  return (isNaN(p)||p<0) ? DEFAULT_PRICE : p;
+}
+function syncYearField(catSel, wrapEl, labelEl){
+  var c=catSel.value;
+  if(YEAR_CATS[c]){
+    wrapEl.style.display='block';
+    labelEl.textContent = c==='birthday' ? 'Год рождения (необязательно)' : 'Год события (необязательно)';
+  } else {
+    wrapEl.style.display='none';
+  }
+}
+function syncPriceField(catSel, wrapEl){
+  wrapEl.style.display = catSel.value==='lesson' ? 'block' : 'none';
+}
+document.getElementById('aCategory').addEventListener('change', function(){
+  syncYearField(document.getElementById('aCategory'), document.getElementById('aYearWrap'), document.getElementById('aYearLabel'));
+  syncPriceField(document.getElementById('aCategory'), document.getElementById('aPriceWrap'));
+  if(YEAR_CATS[this.value] && document.getElementById('aRepeat').value==='none'){
+    document.getElementById('aRepeat').value='yearly';
+  }
+});
+document.getElementById('eCategory').addEventListener('change', function(){
+  syncYearField(document.getElementById('eCategory'), document.getElementById('eYearWrap'), document.getElementById('eYearLabel'));
+  syncPriceField(document.getElementById('eCategory'), document.getElementById('ePriceWrap'));
+});
+
+/* ---- Add modal ---- */
+var addBackdrop=document.getElementById('addBackdrop');
+function openAdd(){
+  if(!selDate){ selectDay(fmt(new Date().getFullYear(),new Date().getMonth(),new Date().getDate())); }
+  document.getElementById('addDateHint').textContent='Дата: '+fmtRu(selDate);
+  document.getElementById('aTitle').value='';
+  document.getElementById('aCategory').value='other';
+  document.getElementById('aTime').value='';
+  document.getElementById('aNote').value='';
+  document.getElementById('aYear').value='';
+  document.getElementById('aPrice').value=DEFAULT_PRICE;
+  document.getElementById('aRepeat').value='none';
+  document.getElementById('aYearWrap').style.display='none';
+  document.getElementById('aPriceWrap').style.display='none';
+  addBackdrop.classList.add('open');
+  setTimeout(function(){ document.getElementById('aTitle').focus(); },50);
+}
+document.getElementById('addOpenBtn').addEventListener('click', openAdd);
+document.getElementById('addCancel').addEventListener('click', function(){ addBackdrop.classList.remove('open'); });
+addBackdrop.addEventListener('click', function(e){ if(e.target===addBackdrop) addBackdrop.classList.remove('open'); });
+document.getElementById('addSave').addEventListener('click', function(){
+  var title=document.getElementById('aTitle').value.trim();
+  if(!title){ alert('Введите название события'); return; }
+  var cat=document.getElementById('aCategory').value;
+  var ev={
+    id:'ev'+Date.now()+Math.random().toString(36).slice(2,7),
+    title:title,
+    category:cat,
+    time:document.getElementById('aTime').value,
+    note:document.getElementById('aNote').value.trim(),
+    repeat:document.getElementById('aRepeat').value,
+    byear:parseYearInput(document.getElementById('aYear').value),
+    price:cat==='lesson'?parsePriceInput(document.getElementById('aPrice').value):DEFAULT_PRICE,
+    done:{},
+    date:selDate, overrides:{}, exdates:[]
+  };
+  events.push(ev); persist();
+  addBackdrop.classList.remove('open');
+  renderAll();
+});
+
+/* ---- Edit modal ---- */
+var editBackdrop=document.getElementById('editBackdrop');
+function openEdit(view, ds){
+  editCtx={base:view._base, date:ds};
+  document.getElementById('eTitle').value=view.title||'';
+  document.getElementById('eCategory').value=view.category||'other';
+  document.getElementById('eTime').value=view.time||'';
+  document.getElementById('eNote').value=view.note||'';
+  document.getElementById('eRepeat').value=view.repeat||'none';
+  document.getElementById('eYear').value=view.byear||'';
+  var pp=parseInt(view.price,10);
+  document.getElementById('ePrice').value=(isNaN(pp)||pp<0)?DEFAULT_PRICE:pp;
+  syncYearField(document.getElementById('eCategory'), document.getElementById('eYearWrap'), document.getElementById('eYearLabel'));
+  syncPriceField(document.getElementById('eCategory'), document.getElementById('ePriceWrap'));
+  var g=document.getElementById('scopeGroup');
+  g.style.display=(view.repeat&&view.repeat!=='none')?'block':'none';
+  document.getElementById('scopeAll').checked=true;
+  editBackdrop.classList.add('open');
+}
+document.getElementById('editCancel').addEventListener('click', function(){ editBackdrop.classList.remove('open'); });
+editBackdrop.addEventListener('click', function(e){ if(e.target===editBackdrop) editBackdrop.classList.remove('open'); });
+document.getElementById('editSave').addEventListener('click', function(){
+  if(!editCtx) return;
+  var base=editCtx.base, ds=editCtx.date;
+  var cat=document.getElementById('eCategory').value;
+  var data={
+    title:document.getElementById('eTitle').value.trim()||'Без названия',
+    category:cat,
+    time:document.getElementById('eTime').value,
+    note:document.getElementById('eNote').value.trim(),
+    byear:parseYearInput(document.getElementById('eYear').value),
+    price:cat==='lesson'?parsePriceInput(document.getElementById('ePrice').value):DEFAULT_PRICE
+  };
+  var rep=document.getElementById('eRepeat').value;
+  var one=document.getElementById('scopeOne').checked && base.repeat && base.repeat!=='none';
+  if(one){
+    var ov={title:data.title,category:data.category,time:data.time,note:data.note,price:data.price};
+    if(data.byear) ov.byear=data.byear;
+    base.overrides[ds]=ov;
+  } else {
+    base.title=data.title; base.category=data.category; base.time=data.time; base.note=data.note; base.repeat=rep; base.byear=data.byear; base.price=data.price;
+    if(rep==='none'){ base.exdates=[]; }
+  }
+  persist(); editBackdrop.classList.remove('open'); renderAll();
+});
+
+/* ---- Delete modal ---- */
+var delBackdrop=document.getElementById('delBackdrop');
+function openDelete(view, ds){
+  delCtx={base:view._base, date:ds};
+  var g=document.getElementById('delScopeGroup');
+  g.style.display=(view.repeat&&view.repeat!=='none')?'block':'none';
+  document.getElementById('delAll').checked=true;
+  delBackdrop.classList.add('open');
+}
+document.getElementById('delCancel').addEventListener('click', function(){ delBackdrop.classList.remove('open'); });
+delBackdrop.addEventListener('click', function(e){ if(e.target===delBackdrop) delBackdrop.classList.remove('open'); });
+document.getElementById('delConfirm').addEventListener('click', function(){
+  if(!delCtx) return;
+  var base=delCtx.base, ds=delCtx.date;
+  var one=document.getElementById('delOne').checked && base.repeat && base.repeat!=='none';
+  if(one){
+    if(base.exdates.indexOf(ds)<0) base.exdates.push(ds);
+  } else {
+    var i=events.indexOf(base); if(i>=0) events.splice(i,1);
+  }
+  persist(); delBackdrop.classList.remove('open'); renderAll();
+});
+
+/* ---- Income for month ---- */
+var lastIncomeShown=-1;
+function animateMoney(el, target){
+  if(!el) return;
+  if(lastIncomeShown===target){ el.textContent=money(target); return; }
+  lastIncomeShown=target;
+  var start=null, dur=500;
+  function step(ts){
+    if(start===null) start=ts;
+    var p=Math.min(1,(ts-start)/dur);
+    var eased=1-Math.pow(1-p,3);
+    el.textContent=money(target*eased);
+    if(p<1) requestAnimationFrame(step);
+    else el.textContent=money(target);
+  }
+  requestAnimationFrame(step);
+}
+function renderIncome(){
+  var titleEl=document.getElementById('incomeTitle');
+  var bodyEl=document.getElementById('incomeBody');
+  titleEl.textContent='💰 Доход за '+MONTHS[viewMonth].toLowerCase()+' '+viewYear;
+  var t=new Date();
+  var tStr=fmt(t.getFullYear(),t.getMonth(),t.getDate());
+  var sum=0, cnt=0, miss=0, anyLesson=false;
+  var dim=new Date(viewYear,viewMonth+1,0).getDate();
+  for(var d=1;d<=dim;d++){
+    var ds=fmt(viewYear,viewMonth,d);
+    var isPast=ds<=tStr;
+    var evs=eventsFor(ds);
+    for(var j=0;j<evs.length;j++){
+      var ev=evs[j];
+      if(ev.category!=='lesson') continue;
+      anyLesson=true;
+      if(ev.done&&ev.done[ds]){
+        var p=parseInt(ev.price,10); if(isNaN(p)||p<0) p=DEFAULT_PRICE;
+        sum+=p; cnt++;
+      } else if(isPast){
+        miss++;
+      }
+    }
+  }
+  if(!anyLesson){
+    lastIncomeShown=-1;
+    bodyEl.innerHTML='<div class="empty">Занятий в этом месяце нет.</div>';
+    return;
+  }
+  bodyEl.innerHTML='<div class="income-value" id="incomeValue">'+esc(money(sum))+'</div>'+
+    '<div class="income-sub">Проведено: '+cnt+' '+plural(cnt,'занятие','занятия','занятий')+'</div>'+
+    '<div class="income-sub"'+(miss?' style="color:#dc2626"':'')+'>Пропущено: '+miss+' '+plural(miss,'занятие','занятия','занятий')+'</div>';
+  animateMoney(document.getElementById('incomeValue'), sum);
+}
+
+/* ---- Upcoming ---- */
+function renderUpcoming(){
+  var listEl=document.getElementById('upList'); listEl.innerHTML='';
+  var t=new Date(); var out=[];
+  for(var i=0;i<185&&out.length<20;i++){
+    var d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i);
+    var ds=fmt(d.getFullYear(),d.getMonth(),d.getDate());
+    var evs=eventsFor(ds);
+    for(var j=0;j<evs.length;j++){
+      if(evs[j].category==='lesson') continue;
+      out.push({ds:ds,ev:evs[j]});
+    }
+  }
+  if(!out.length){
+    var em=document.createElement('div'); em.className='empty'; em.textContent='Ближайших событий нет. Записывайте дни рождения и праздники — они появятся здесь.'; listEl.appendChild(em);
+  }
+  out.slice(0,20).forEach(function(it){
+    var c=catOf(it.ev.category);
+    var item=document.createElement('div'); item.className='up-item';
+    if(UP_HIGHLIGHT[it.ev.category]) item.classList.add('up-'+it.ev.category);
+    var dt=parseDs(it.ds);
+    var html='<span class="up-date">'+esc(dt.getDate()+' '+MONTHS_GEN[dt.getMonth()])+'</span>'+esc(c.icon+' '+it.ev.title)+(it.ev.repeat&&it.ev.repeat!=='none'?' ↻':'');
+    var yr=parseInt(it.ev.byear,10);
+    if(YEAR_CATS[it.ev.category]&&yr>1900&&yr<=dt.getFullYear()){
+      var age=dt.getFullYear()-yr;
+      html+='<span class="up-sub">'+esc(it.ev.category==='birthday' ? ('Исполняется '+age+' '+yearsWord(age)) : (age+' '+yearsWord(age)+' вместе'))+'</span>';
+    }
+    item.innerHTML=html;
+    (function(ds){ item.addEventListener('click', function(){ selectDay(ds); window.scrollTo({top:0,behavior:'smooth'}); }); })(it.ds);
+    listEl.appendChild(item);
+  });
+}
+
+/* ---- Shopping list ---- */
+var shopItems=[], shopOpen=true;
+try{
+  var sraw2=localStorage.getItem(shopKey);
+  if(sraw2){
+    var sarr=JSON.parse(sraw2);
+    if(Array.isArray(sarr)){
+      for(var si=0;si<sarr.length;si++){
+        var sit=sarr[si];
+        if(!sit||typeof sit!=='object') continue;
+        sit.text=String(sit.text||'').trim();
+        if(!sit.text) continue;
+        sit.done=!!sit.done;
+        if(!sit.id) sit.id='sh'+Date.now()+si;
+        shopItems.push(sit);
+      }
+    }
+  }
+}catch(e){}
+function persistShop(){ try{ localStorage.setItem(shopKey, JSON.stringify(shopItems)); }catch(e){} }
+var shopBody=document.getElementById('shopBody'), shopChev=document.getElementById('shopChev');
+document.getElementById('shopToggle').addEventListener('click', function(){
+  shopOpen=!shopOpen;
+  shopBody.classList.toggle('closed', !shopOpen);
+  shopChev.classList.toggle('closed', !shopOpen);
+});
+function renderShop(){
+  var listEl=document.getElementById('shopList');
+  listEl.innerHTML='';
+  if(!shopItems.length){
+    var em=document.createElement('div'); em.className='empty'; em.textContent='Список пуст. Добавьте, что нужно купить.'; listEl.appendChild(em);
+  }
+  shopItems.forEach(function(it, idx){
+    var row=document.createElement('div'); row.className='shop-item'+(it.done?' done':'');
+    var chk=document.createElement('input'); chk.type='checkbox'; chk.className='shop-check'; chk.checked=it.done; chk.title='Отметить как купленное';
+    chk.addEventListener('change', function(){ it.done=chk.checked; persistShop(); renderShop(); });
+    var txt=document.createElement('div'); txt.className='shop-text'; txt.textContent=it.text;
+    row.appendChild(chk); row.appendChild(txt);
+    var ed=document.createElement('button'); ed.className='shop-btn'; ed.textContent='✏️'; ed.title='Изменить';
+    ed.addEventListener('click', function(){ startShopEdit(idx, row); });
+    var del=document.createElement('button'); del.className='shop-btn shop-del'; del.textContent='✕'; del.title='Удалить';
+    del.addEventListener('click', function(){ shopItems.splice(idx,1); persistShop(); renderShop(); });
+    row.appendChild(ed); row.appendChild(del);
+    listEl.appendChild(row);
+  });
+}
+function startShopEdit(idx, row){
+  var it=shopItems[idx];
+  var txt=row.querySelector('.shop-text');
+  if(!txt) return;
+  var inp=document.createElement('input'); inp.type='text'; inp.className='shop-edit-input'; inp.value=it.text; inp.maxLength=120;
+  txt.replaceWith(inp);
+  inp.focus(); inp.select();
+  var finished=false;
+  function save(){
+    if(finished) return; finished=true;
+    var v=inp.value.trim();
+    if(v) it.text=v;
+    persistShop(); renderShop();
+  }
+  inp.addEventListener('keydown', function(e){
+    if(e.key==='Enter'){ e.preventDefault(); save(); }
+    else if(e.key==='Escape'){ finished=true; renderShop(); }
+  });
+  inp.addEventListener('blur', save);
+}
+function addShopItem(){
+  var inp=document.getElementById('shopInput');
+  var v=inp.value.trim();
+  if(!v) return;
+  shopItems.push({id:'sh'+Date.now()+Math.random().toString(36).slice(2,7), text:v, done:false});
+  inp.value='';
+  persistShop(); renderShop();
+}
+document.getElementById('shopAdd').addEventListener('click', addShopItem);
+document.getElementById('shopInput').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); addShopItem(); } });
+
+/* ---- Backup ---- */
+document.getElementById('saveBackup').addEventListener('click', function(){
+  var data=JSON.stringify({version:6, events:events, shopping:shopItems, settings:settings}, null, 2);
+  var blob=new Blob([data], {type:'application/json'});
+  var a=document.createElement('a');
+  var now=new Date();
+  a.href=URL.createObjectURL(blob);
+  a.download='calendar-backup-'+fmt(now.getFullYear(),now.getMonth(),now.getDate())+'.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+});
+document.getElementById('loadBackup').addEventListener('click', function(){ document.getElementById('backupFile').click(); });
+document.getElementById('backupFile').addEventListener('change', function(e){
+  var f=e.target.files[0]; if(!f) return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      var parsed=JSON.parse(reader.result);
+      var arr=(parsed && Array.isArray(parsed.events)) ? parsed.events : (Array.isArray(parsed)?parsed:null);
+      if(!arr) throw new Error('в файле нет списка событий');
+      if(!confirm('Заменить все текущие записи данными из файла? (Отмена — не загружать)')) return;
+      var cleaned=[];
+      for(var i=0;i<arr.length;i++){
+        var ev=arr[i];
+        if(!ev||typeof ev!=='object') continue;
+        if(!ev.date||!/^\d{4}-\d{2}-\d{2}$/.test(ev.date)) continue;
+        cleaned.push(cleanEvent(ev, i));
+      }
+      events=cleaned;
+      if(parsed && Array.isArray(parsed.shopping)){
+        var sClean=[];
+        for(var k=0;k<parsed.shopping.length;k++){
+          var sit=parsed.shopping[k];
+          if(!sit||typeof sit!=='object') continue;
+          sit.text=String(sit.text||'').trim();
+          if(!sit.text) continue;
+          sit.done=!!sit.done;
+          if(!sit.id) sit.id='sh'+Date.now()+k;
+          sClean.push(sit);
+        }
+        shopItems=sClean; persistShop();
+      }
+      if(parsed && parsed.settings && typeof parsed.settings==='object'){
+        settings.name=String(parsed.settings.name||'').trim().slice(0,40);
+        settings.gender=(parsed.settings.gender==='female'||parsed.settings.gender==='male')?parsed.settings.gender:'';
+        settings.birthday=/^\d{4}-\d{2}-\d{2}$/.test(parsed.settings.birthday)?parsed.settings.birthday:'';
+        settings.anniversary=/^\d{4}-\d{2}-\d{2}$/.test(parsed.settings.anniversary)?parsed.settings.anniversary:'';
+        persistSettings();
+      }
+      persist(); renderAll();
+      alert('Загружено записей: '+cleaned.length);
+    }catch(err){ showBanner('Не удалось загрузить копию: '+err.message); }
+    document.getElementById('backupFile').value='';
+  };
+  reader.readAsText(f);
+});
+
+/* ---- Nav ---- */
+document.getElementById('prevM').addEventListener('click', function(){ flipMonth(-1); });
+document.getElementById('nextM').addEventListener('click', function(){ flipMonth(1); });
+document.getElementById('todayBtn').addEventListener('click', function(){
+  var t=new Date(); selectDay(fmt(t.getFullYear(),t.getMonth(),t.getDate()));
+});
+
+function renderAll(){ renderHeader(); renderCalendar(); renderDayPanel(); renderIncome(); renderUpcoming(); }
+(function(){
+  var t=new Date();
+  viewYear=t.getFullYear(); viewMonth=t.getMonth();
+  selDate=fmt(viewYear,viewMonth,t.getDate());
+  renderAll();
+  renderShop();
+})();
+})();
+</script>
+</body>
+</html>
