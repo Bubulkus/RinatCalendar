@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "savedAt": 1797008267500,
+  "savedAt": 1797008276497,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -260,7 +260,7 @@
   "shopping": [
     {
       "id": "sh1797007397718os6in",
-      "text": "Шампунь 2",
+      "text": "Шампунь",
       "done": false
     },
     {
