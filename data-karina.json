@@ -1,7 +1,22 @@
 {
   "version": 7,
-  "savedAt": 1797009089152,
-  "events": [],
+  "savedAt": 1797009132450,
+  "events": [
+    {
+      "id": "ev1797009129449r1tmk",
+      "title": "Годовщина свадьбы",
+      "category": "anniversary",
+      "time": "",
+      "note": "",
+      "repeat": "yearly",
+      "byear": 2017,
+      "price": 1000,
+      "done": {},
+      "date": "2026-12-21",
+      "overrides": {},
+      "exdates": []
+    }
+  ],
   "shopping": [],
   "settings": {
     "name": "Карина",
