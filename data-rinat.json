@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "savedAt": 1797005600881,
+  "savedAt": 1797005640904,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -108,6 +108,20 @@
       "category": "lesson",
       "time": "16:30",
       "note": "Информатика ЕГЭ 11",
+      "repeat": "weekly",
+      "byear": null,
+      "price": 1000,
+      "done": {},
+      "date": "2026-12-07",
+      "overrides": {},
+      "exdates": []
+    },
+    {
+      "id": "ev1797005637898g8wsz",
+      "title": "Игорь",
+      "category": "lesson",
+      "time": "17:30",
+      "note": "Информатика ЕГЭ 10 класс",
       "repeat": "weekly",
       "byear": null,
       "price": 1000,
