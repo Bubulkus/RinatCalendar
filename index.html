@@ -224,6 +224,13 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
 .error-banner.show{display:block}
 .hint{color:var(--muted);font-size:13px;margin-bottom:8px}
 
+/* --- Статус синхронизации с GitHub --- */
+.sync-status{position:fixed;right:14px;bottom:14px;z-index:90;background:var(--card);border:1px solid var(--border);color:var(--muted);font-size:12px;padding:6px 12px;border-radius:20px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .3s}
+.sync-status.show{opacity:1}
+.sync-status.ok{color:#16a34a;border-color:rgba(22,163,34,.4)}
+.sync-status.err{color:#dc2626;border-color:rgba(220,38,38,.4)}
+
+
 /* Уважение к системной настройке «уменьшить движение» */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -303,8 +310,7 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
 </div>
 
 <div class="footer-bar">
-  <button id="saveBackup">⬇ Сохранить копию</button>
-  <button id="loadBackup">⬆ Загрузить копию</button>
+  <button id="openProfile">👤 Профиль</button>
   <button id="openSettings">⚙️ Настройки</button>
   <input type="file" id="backupFile" accept=".json" style="display:none">
 </div>
@@ -401,6 +407,22 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
     </div>
   </div>
 </div>
+
+<div class="modal-backdrop" id="profBackdrop" style="z-index:120">
+  <div class="modal">
+    <h3 id="profTitle">Кто пользуется календарём?</h3>
+    <div class="hint">Данные сохранятся на этом устройстве — больше спрашивать не будем.</div>
+    <label>Как тебя зовут?</label><input id="profName" maxlength="40" placeholder="например, Ринат">
+    <label>Имя для файла сохранения (латиницей)</label><input id="profSlug" maxlength="30" placeholder="например, rinat">
+    <div class="hint">Записи будут храниться в файле data-имя.json в репозитории.</div>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="profCancel" style="display:none">Отмена</button>
+      <button class="btn-save" id="profSave">Готово</button>
+    </div>
+  </div>
+</div>
+<div class="sync-status" id="syncStatus"></div>
+
 
 <script>
 (function(){
@@ -1260,6 +1282,60 @@ function renderAll(){ renderHeader(); renderCalendar(); renderDayPanel(); render
   renderAll();
   renderShop();
 })();
+
+/* ---- Профиль и синхронизация с GitHub ---- */
+var GH={owner:'Bubulkus',repo:'RinatCalendar',branch:'main',token:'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'};
+var PROF_KEY='myCalendarProfile',META_KEY='myCalendarMeta';
+function slugify(s){s=String(s||'').toLowerCase().replace(/[^a-z0-9_-]/g,'-').replace(/-+/g,'-').replace(/^-+|-+$/g,'');return s||'user';}
+var profile=null;
+try{var praw=localStorage.getItem(PROF_KEY);if(praw){var pp2=JSON.parse(praw);if(pp2&&pp2.slug)profile={name:String(pp2.name||'').trim().slice(0,40),slug:slugify(pp2.slug)};}}catch(e){}
+var meta={savedAt:0};
+try{var mraw=localStorage.getItem(META_KEY);if(mraw){var mp=JSON.parse(mraw);if(mp&&mp.savedAt)meta.savedAt=+mp.savedAt||0;}}catch(e){}
+function saveMeta(){try{localStorage.setItem(META_KEY,JSON.stringify(meta));}catch(e){}}
+function ghReady(){return GH.token&&GH.token!=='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';}
+function ghApiUrl(){return 'https://api.github.com/repos/'+GH.owner+'/'+GH.repo+'/contents/'+encodeURIComponent('data-'+profile.slug+'.json')+'?ref='+GH.branch;}
+function b64u(s){return btoa(unescape(encodeURIComponent(s)));}
+function b64d(s){return decodeURIComponent(escape(atob(String(s).replace(/\s/g,''))));}
+var syncTimer=null,syncing=false,statusTimer=null;
+function setStatus(txt,cls){var el=document.getElementById('syncStatus');if(!el)return;el.textContent=txt;el.className='sync-status show'+(cls?' '+cls:'');clearTimeout(statusTimer);if(!cls)statusTimer=setTimeout(function(){el.className='sync-status';},5000);}
+async function ghGet(){var r=await fetch(ghApiUrl(),{headers:{'Authorization':'Bearer '+GH.token,'Accept':'application/vnd.github+json'}});if(r.status===404)return null;if(!r.ok)throw new Error('код '+r.status+(r.status===401?' — токен неверный':''));var j=await r.json();return JSON.parse(b64d(j.content));}
+async function ghPut(obj){var url=ghApiUrl();var headers={'Authorization':'Bearer '+GH.token,'Accept':'application/vnd.github+json'};var r=await fetch(url,{headers:headers});var sha=null;if(r.ok)sha=(await r.json()).sha;else if(r.status!==404)throw new Error('код '+r.status+(r.status===401?' — токен неверный':r.status===403?' — нет доступа':''));var w=await fetch(url,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},headers),body:JSON.stringify({message:'календарь: автосохранение',content:b64u(JSON.stringify(obj,null,2)),sha:sha,branch:GH.branch})});if(!w.ok)throw new Error('код '+w.status);}
+function snapshot(){return {version:7,savedAt:Date.now(),events:events,shopping:shopItems,settings:settings};}
+function adoptRemote(d){var evs=[],i;if(Array.isArray(d.events)){for(i=0;i<d.events.length;i++){var ev=d.events[i];if(!ev||typeof ev!=='object')continue;if(!ev.date||!/^\d{4}-\d{2}-\d{2}$/.test(ev.date))continue;evs.push(cleanEvent(ev,i));}}events=evs;_persist();if(Array.isArray(d.shopping)){var sc=[];for(i=0;i<d.shopping.length;i++){var sit=d.shopping[i];if(!sit||typeof sit!=='object')continue;sit.text=String(sit.text||'').trim();if(!sit.text)continue;sit.done=!!sit.done;if(!sit.id)sit.id='sh'+Date.now()+i;sc.push(sit);}shopItems=sc;_persistShop();}if(d.settings&&typeof d.settings==='object'){settings.name=String(d.settings.name||'').trim().slice(0,40);settings.gender=(d.settings.gender==='female'||d.settings.gender==='male')?d.settings.gender:'';settings.birthday=/^\d{4}-\d{2}-\d{2}$/.test(d.settings.birthday)?d.settings.birthday:'';settings.anniversary=/^\d{4}-\d{2}-\d{2}$/.test(d.settings.anniversary)?d.settings.anniversary:'';_persistSettings();}meta.savedAt=+d.savedAt||Date.now();saveMeta();renderAll();renderShop();}
+async function doSync(){if(!ghReady()||!profile||syncing)return;syncing=true;setStatus('сохранение…');try{var snap=snapshot();snap.savedAt=Date.now();await ghPut(snap);meta.savedAt=snap.savedAt;saveMeta();setStatus('сохранено в GitHub ✓','ok');}catch(err){setStatus('не сохранено: '+((err&&err.message)||'ошибка'),'err');}syncing=false;}
+function scheduleSync(){if(!ghReady()||!profile)return;if(document.getElementById('profBackdrop').classList.contains('open'))return;setStatus('есть изменения…');clearTimeout(syncTimer);syncTimer=setTimeout(doSync,3000);}
+var _persist=persist,_persistShop=persistShop,_persistSettings=persistSettings;
+persist=function(){_persist();meta.savedAt=Date.now();saveMeta();scheduleSync();};
+persistShop=function(){_persistShop();scheduleSync();};
+persistSettings=function(){_persistSettings();scheduleSync();};
+async function initSync(){if(!profile)return;if(!ghReady()){setStatus('синхронизация выключена: вставь токен');return;}setStatus('загрузка с GitHub…');try{var d=await ghGet();if(d&&d.savedAt&&d.savedAt>meta.savedAt){adoptRemote(d);setStatus('данные обновлены с GitHub ✓','ok');}else{if(d)meta.savedAt=Math.max(meta.savedAt,+d.savedAt||0);setStatus('синхронизировано ✓','ok');}}catch(err){setStatus('нет связи с GitHub','err');}}
+var profBackdrop=document.getElementById('profBackdrop'),profIsSwitch=false;
+function openProfileSetup(isSwitch){profIsSwitch=!!isSwitch;document.getElementById('profTitle').textContent=profIsSwitch?'Смена профиля':'Кто пользуется календарём?';var pn=document.getElementById('profName'),ps=document.getElementById('profSlug');pn.value=profile?profile.name:(settings.name||'');ps.value=profile?profile.slug:slugify(settings.name||'');delete ps.dataset.touched;document.getElementById('profCancel').style.display=profIsSwitch?'inline-block':'none';profBackdrop.classList.add('open');setTimeout(function(){pn.focus();},50);}
+document.getElementById('profName').addEventListener('input',function(){var sEl=document.getElementById('profSlug');if(!sEl.dataset.touched)sEl.value=slugify(this.value);});
+document.getElementById('profSlug').addEventListener('input',function(){this.dataset.touched='1';});
+document.getElementById('profCancel').addEventListener('click',function(){profBackdrop.classList.remove('open');});
+profBackdrop.addEventListener('click',function(e){if(e.target===profBackdrop&&profIsSwitch)profBackdrop.classList.remove('open');});
+document.getElementById('profSave').addEventListener('click',async function(){
+ var nm=document.getElementById('profName').value.trim();
+ if(!nm){alert('Введите имя');return;}
+ var sl=slugify(document.getElementById('profSlug').value||nm);
+ var prevSlug=profile?profile.slug:null,firstRun=(profile===null);
+ profile={name:nm,slug:sl};
+ try{localStorage.setItem(PROF_KEY,JSON.stringify(profile));}catch(e){}
+ settings.name=nm;_persistSettings();renderHeader();
+ profBackdrop.classList.remove('open');
+ if(!ghReady()){renderAll();return;}
+ setStatus('загрузка с GitHub…');
+ try{
+  var d=await ghGet();
+  if(d){adoptRemote(d);setStatus('данные профиля загружены ✓','ok');}
+  else if(firstRun){await doSync();}
+  else{events=[];shopItems=[];settings={name:nm,gender:'',birthday:'',anniversary:''};_persist();_persistShop();_persistSettings();meta.savedAt=0;saveMeta();renderAll();renderShop();await doSync();}
+ }catch(err){setStatus('нет связи с GitHub','err');}
+});
+document.getElementById('openProfile').addEventListener('click',function(){openProfileSetup(true);});
+if(profile){renderHeader();initSync();}else{openProfileSetup(false);}
+
 })();
 </script>
 </body>
