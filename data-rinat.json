@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "savedAt": 1797007500000,
+  "savedAt": 1797007530466,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -239,6 +239,20 @@
       "price": 1000,
       "done": {},
       "date": "2026-12-22",
+      "overrides": {},
+      "exdates": []
+    },
+    {
+      "id": "ev179700752745755ni9",
+      "title": "Заняться комуналкой на дом",
+      "category": "important",
+      "time": "",
+      "note": "",
+      "repeat": "none",
+      "byear": null,
+      "price": 1000,
+      "done": {},
+      "date": "2026-12-23",
       "overrides": {},
       "exdates": []
     }
