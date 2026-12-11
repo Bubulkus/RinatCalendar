@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "savedAt": 1797005590471,
+  "savedAt": 1797005600881,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -107,7 +107,7 @@
       "title": "Муслим",
       "category": "lesson",
       "time": "16:30",
-      "note": "Информатика ЕГЭ 10",
+      "note": "Информатика ЕГЭ 11",
       "repeat": "weekly",
       "byear": null,
       "price": 1000,
