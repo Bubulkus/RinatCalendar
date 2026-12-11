@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "savedAt": 1797004755985,
+  "savedAt": 1797004770076,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -41,6 +41,20 @@
       "price": 1000,
       "done": {},
       "date": "2026-12-21",
+      "overrides": {},
+      "exdates": []
+    },
+    {
+      "id": "ev1797004767076phkov",
+      "title": "Новый Год",
+      "category": "holiday",
+      "time": "",
+      "note": "",
+      "repeat": "yearly",
+      "byear": null,
+      "price": 1000,
+      "done": {},
+      "date": "2026-12-31",
       "overrides": {},
       "exdates": []
     }
