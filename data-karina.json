@@ -1,8 +1,14 @@
 {
   "version": 7,
-  "savedAt": 1797009020036,
+  "savedAt": 1797009078728,
   "events": [],
-  "shopping": [],
+  "shopping": [
+    {
+      "id": "sh1797009075723t674w",
+      "text": "Fjgh",
+      "done": false
+    }
+  ],
   "settings": {
     "name": "Карина",
     "gender": "",
