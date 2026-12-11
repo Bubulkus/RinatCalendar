@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "savedAt": 1797005937620,
+  "savedAt": 1797007242884,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -211,6 +211,20 @@
         "2026-12-10": true
       },
       "date": "2026-12-10",
+      "overrides": {},
+      "exdates": []
+    },
+    {
+      "id": "ev17970072398847mvn7",
+      "title": "Мое день рожденья",
+      "category": "birthday",
+      "time": "",
+      "note": "",
+      "repeat": "yearly",
+      "byear": 1995,
+      "price": 1000,
+      "done": {},
+      "date": "2027-02-13",
       "overrides": {},
       "exdates": []
     }
