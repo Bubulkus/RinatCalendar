@@ -1,7 +1,22 @@
 {
   "version": 7,
-  "savedAt": 1797004399733,
-  "events": [],
+  "savedAt": 1797004416047,
+  "events": [
+    {
+      "id": "ev1797004413036ti7vx",
+      "title": "Проверка",
+      "category": "other",
+      "time": "",
+      "note": "йцу йц у",
+      "repeat": "none",
+      "byear": null,
+      "price": 1000,
+      "done": {},
+      "date": "2026-12-11",
+      "overrides": {},
+      "exdates": []
+    }
+  ],
   "shopping": [],
   "settings": {
     "name": "Ринат",
