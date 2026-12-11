@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "savedAt": 1797005918147,
+  "savedAt": 1797005928955,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -181,7 +181,9 @@
       "repeat": "weekly",
       "byear": null,
       "price": 1000,
-      "done": {},
+      "done": {
+        "2026-12-10": true
+      },
       "date": "2026-12-10",
       "overrides": {},
       "exdates": []
@@ -195,7 +197,9 @@
       "repeat": "weekly",
       "byear": null,
       "price": 1000,
-      "done": {},
+      "done": {
+        "2026-12-10": true
+      },
       "date": "2026-12-10",
       "overrides": {},
       "exdates": []
