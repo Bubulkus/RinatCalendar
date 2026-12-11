@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "savedAt": 1797007549036,
+  "savedAt": 1797007831908,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -253,6 +253,20 @@
       "price": 1000,
       "done": {},
       "date": "2026-12-23",
+      "overrides": {},
+      "exdates": []
+    },
+    {
+      "id": "ev1797007828907ixgdz",
+      "title": "1 января",
+      "category": "show",
+      "time": "",
+      "note": "",
+      "repeat": "none",
+      "byear": null,
+      "price": 1000,
+      "done": {},
+      "date": "2027-01-01",
       "overrides": {},
       "exdates": []
     }
