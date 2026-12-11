@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "savedAt": 1797005302612,
+  "savedAt": 1797005590471,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -99,6 +99,20 @@
       "price": 1000,
       "done": {},
       "date": "2026-12-13",
+      "overrides": {},
+      "exdates": []
+    },
+    {
+      "id": "ev1797005587460y8xij",
+      "title": "Муслим",
+      "category": "lesson",
+      "time": "16:30",
+      "note": "Информатика ЕГЭ 10",
+      "repeat": "weekly",
+      "byear": null,
+      "price": 1000,
+      "done": {},
+      "date": "2026-12-07",
       "overrides": {},
       "exdates": []
     }
