@@ -1098,7 +1098,7 @@ function renderIncome(){
   titleEl.textContent='💰 Доход за '+MONTHS[viewMonth].toLowerCase()+' '+viewYear;
   var t=new Date();
   var tStr=fmt(t.getFullYear(),t.getMonth(),t.getDate());
-  var sum=0, cnt=0, miss=0, anyLesson=false;
+  var sum=0, cnt=0, miss=0, total=0, planSum=0, anyLesson=false;
   var dim=new Date(viewYear,viewMonth+1,0).getDate();
   for(var d=1;d<=dim;d++){
     var ds=fmt(viewYear,viewMonth,d);
@@ -1108,6 +1108,8 @@ function renderIncome(){
       var ev=evs[j];
       if(ev.category!=='lesson') continue;
       anyLesson=true;
+      var lp=parseInt(ev.price,10); if(isNaN(lp)||lp<0) lp=DEFAULT_PRICE;
+      total++; planSum+=lp;
       if(ev.done&&ev.done[ds]){
         var p=parseInt(ev.price,10); if(isNaN(p)||p<0) p=DEFAULT_PRICE;
         sum+=p; cnt++;
@@ -1122,6 +1124,7 @@ function renderIncome(){
     return;
   }
   bodyEl.innerHTML='<div class="income-value" id="incomeValue">'+esc(money(sum))+'</div>'+
+    '<div class="income-sub">Планируется: '+total+' '+plural(total,'занятие','занятия','занятий')+' на '+money(planSum)+'</div>'+
     '<div class="income-sub">Проведено: '+cnt+' '+plural(cnt,'занятие','занятия','занятий')+'</div>'+
     '<div class="income-sub"'+(miss?' style="color:#dc2626"':'')+'>Пропущено: '+miss+' '+plural(miss,'занятие','занятия','занятий')+'</div>';
   animateMoney(document.getElementById('incomeValue'), sum);
