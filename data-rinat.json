@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "savedAt": 1797007404503,
+  "savedAt": 1797007500000,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -225,6 +225,20 @@
       "price": 1000,
       "done": {},
       "date": "2027-02-13",
+      "overrides": {},
+      "exdates": []
+    },
+    {
+      "id": "ev1797007496990a909q",
+      "title": "Отправить отчет в Банк",
+      "category": "important",
+      "time": "",
+      "note": "",
+      "repeat": "monthly",
+      "byear": null,
+      "price": 1000,
+      "done": {},
+      "date": "2026-12-22",
       "overrides": {},
       "exdates": []
     }
