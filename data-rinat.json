@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "savedAt": 1797007530466,
+  "savedAt": 1797007549036,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -248,7 +248,7 @@
       "category": "important",
       "time": "",
       "note": "",
-      "repeat": "none",
+      "repeat": "monthly",
       "byear": null,
       "price": 1000,
       "done": {},
