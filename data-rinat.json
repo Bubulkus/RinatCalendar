@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "savedAt": 1797005640904,
+  "savedAt": 1797005675139,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -127,6 +127,20 @@
       "price": 1000,
       "done": {},
       "date": "2026-12-07",
+      "overrides": {},
+      "exdates": []
+    },
+    {
+      "id": "ev1797005671857ov56k",
+      "title": "Милана",
+      "category": "lesson",
+      "time": "17:00",
+      "note": "Информатика ЕГЭ 11 класс",
+      "repeat": "weekly",
+      "byear": null,
+      "price": 1000,
+      "done": {},
+      "date": "2026-12-08",
       "overrides": {},
       "exdates": []
     }
