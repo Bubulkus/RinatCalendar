@@ -1134,7 +1134,7 @@ function renderIncome(){
 function renderUpcoming(){
   var listEl=document.getElementById('upList'); listEl.innerHTML='';
   var t=new Date(); var out=[];
-  for(var i=0;i<185&&out.length<20;i++){
+  for(var i=0;i<31&&out.length<20;i++){
     var d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i);
     var ds=fmt(d.getFullYear(),d.getMonth(),d.getDate());
     var evs=eventsFor(ds);
