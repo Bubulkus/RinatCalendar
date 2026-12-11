@@ -1,14 +1,14 @@
 {
   "version": 7,
-  "savedAt": 1797004416047,
+  "savedAt": 1797004706443,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
-      "title": "Проверка",
-      "category": "other",
-      "time": "",
-      "note": "йцу йц у",
-      "repeat": "none",
+      "title": "Муслим",
+      "category": "lesson",
+      "time": "15:00",
+      "note": "Егэ Информатика 11 класс",
+      "repeat": "weekly",
       "byear": null,
       "price": 1000,
       "done": {},
