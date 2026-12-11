@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "savedAt": 1797005841143,
+  "savedAt": 1797005863958,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -169,6 +169,20 @@
       "price": 1000,
       "done": {},
       "date": "2026-12-09",
+      "overrides": {},
+      "exdates": []
+    },
+    {
+      "id": "ev1797005860956tybdg",
+      "title": "Настя",
+      "category": "lesson",
+      "time": "16:30",
+      "note": "ЕГЭ Информатика 10 класс",
+      "repeat": "weekly",
+      "byear": null,
+      "price": 1000,
+      "done": {},
+      "date": "2026-12-10",
       "overrides": {},
       "exdates": []
     }
