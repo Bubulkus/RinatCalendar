@@ -943,9 +943,11 @@ function syncPriceField(catSel, wrapEl){
 document.getElementById('aCategory').addEventListener('change', function(){
   syncYearField(document.getElementById('aCategory'), document.getElementById('aYearWrap'), document.getElementById('aYearLabel'));
   syncPriceField(document.getElementById('aCategory'), document.getElementById('aPriceWrap'));
-  if(YEAR_CATS[this.value] && document.getElementById('aRepeat').value==='none'){
-    document.getElementById('aRepeat').value='yearly';
-  }
+  var c=this.value;
+  var rep=document.getElementById('aRepeat');
+  if(c==='lesson'){ rep.value='weekly'; }
+  else if(YEAR_CATS[c]||c==='holiday'){ rep.value='yearly'; }
+  else{ rep.value='none'; }
 });
 document.getElementById('eCategory').addEventListener('change', function(){
   syncYearField(document.getElementById('eCategory'), document.getElementById('eYearWrap'), document.getElementById('eYearLabel'));
@@ -958,14 +960,14 @@ function openAdd(){
   if(!selDate){ selectDay(fmt(new Date().getFullYear(),new Date().getMonth(),new Date().getDate())); }
   document.getElementById('addDateHint').textContent='Дата: '+fmtRu(selDate);
   document.getElementById('aTitle').value='';
-  document.getElementById('aCategory').value='other';
+  document.getElementById('aCategory').value='lesson';
   document.getElementById('aTime').value='';
   document.getElementById('aNote').value='';
   document.getElementById('aYear').value='';
   document.getElementById('aPrice').value=DEFAULT_PRICE;
-  document.getElementById('aRepeat').value='none';
+  document.getElementById('aRepeat').value='weekly';
   document.getElementById('aYearWrap').style.display='none';
-  document.getElementById('aPriceWrap').style.display='none';
+  document.getElementById('aPriceWrap').style.display='block';
   addBackdrop.classList.add('open');
   setTimeout(function(){ document.getElementById('aTitle').focus(); },50);
 }
