@@ -713,6 +713,7 @@ function renderCalendar(){
       cell.appendChild(lb);
     }
 
+    cell.setAttribute('data-ds', ds);
     if(selDate===ds) cell.classList.add('selected');
     (function(dsv){ cell.addEventListener('click', function(){ selectDay(dsv); }); })(ds);
     grid.appendChild(cell);
@@ -721,8 +722,18 @@ function renderCalendar(){
 function selectDay(ds){
   selDate=ds;
   var dt=parseDs(ds);
-  viewYear=dt.getFullYear(); viewMonth=dt.getMonth();
-  renderAll();
+  var ny=dt.getFullYear(), nm=dt.getMonth();
+  var monthChanged=(ny!==viewYear||nm!==viewMonth);
+  viewYear=ny; viewMonth=nm;
+  if(monthChanged){
+    renderAll();
+  }else{
+    var old=grid.querySelector('.day.selected');
+    if(old) old.classList.remove('selected');
+    var nc=grid.querySelector('.day[data-ds="'+ds+'"]');
+    if(nc) nc.classList.add('selected');
+    renderDayPanel(); renderUpcoming();
+  }
   var sc=grid.querySelector('.day.selected');
   if(sc) sc.classList.add('picked');
   var panel=document.querySelector('.day-card');
