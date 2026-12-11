@@ -310,6 +310,8 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
 </div>
 
 <div class="footer-bar">
+  <button id="saveBackup">⬇ Сохранить копию</button>
+  <button id="loadBackup">⬆ Загрузить копию</button>
   <button id="openProfile">👤 Профиль</button>
   <button id="openSettings">⚙️ Настройки</button>
   <input type="file" id="backupFile" accept=".json" style="display:none">
@@ -1292,7 +1294,7 @@ try{var praw=localStorage.getItem(PROF_KEY);if(praw){var pp2=JSON.parse(praw);if
 var meta={savedAt:0};
 try{var mraw=localStorage.getItem(META_KEY);if(mraw){var mp=JSON.parse(mraw);if(mp&&mp.savedAt)meta.savedAt=+mp.savedAt||0;}}catch(e){}
 function saveMeta(){try{localStorage.setItem(META_KEY,JSON.stringify(meta));}catch(e){}}
-function ghReady(){return GH.token&&GH.token!=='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';}
+function ghReady(){return !!GH.token && GH.token.indexOf('github_pat_')===0;}
 function ghApiUrl(){return 'https://api.github.com/repos/'+GH.owner+'/'+GH.repo+'/contents/'+encodeURIComponent('data-'+profile.slug+'.json')+'?ref='+GH.branch;}
 function b64u(s){return btoa(unescape(encodeURIComponent(s)));}
 function b64d(s){return decodeURIComponent(escape(atob(String(s).replace(/\s/g,''))));}
