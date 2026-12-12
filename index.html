@@ -1148,7 +1148,7 @@ function renderIncome(){
   var dim=new Date(viewYear,viewMonth+1,0).getDate();
   for(var d=1;d<=dim;d++){
     var ds=fmt(viewYear,viewMonth,d);
-    var isPast=ds<=tStr;
+    var isPast=ds<tStr;
     var evs=eventsFor(ds);
     for(var j=0;j<evs.length;j++){
       var ev=evs[j];
