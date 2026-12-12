@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "savedAt": 1797085650823,
+  "savedAt": 1797085659150,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -421,6 +421,23 @@
     {
       "id": "ev1797085647820l4nka",
       "title": "Муслим",
+      "category": "lesson",
+      "time": "",
+      "note": "",
+      "repeat": "none",
+      "byear": null,
+      "price": 1000,
+      "done": {},
+      "date": "2026-12-04",
+      "overrides": {},
+      "exdates": [],
+      "status": {
+        "2026-12-04": "done"
+      }
+    },
+    {
+      "id": "ev1797085656147x9yc1",
+      "title": "Игорь",
       "category": "lesson",
       "time": "",
       "note": "",
