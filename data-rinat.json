@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "savedAt": 1797062525102,
+  "savedAt": 1797068987521,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -14,7 +14,8 @@
       "done": {},
       "date": "2026-12-11",
       "overrides": {},
-      "exdates": []
+      "exdates": [],
+      "status": {}
     },
     {
       "id": "ev1797004732778reu7d",
@@ -30,7 +31,10 @@
       },
       "date": "2026-12-11",
       "overrides": {},
-      "exdates": []
+      "exdates": [],
+      "status": {
+        "2026-12-11": "done"
+      }
     },
     {
       "id": "ev17970047529824q3an",
@@ -44,7 +48,8 @@
       "done": {},
       "date": "2026-12-21",
       "overrides": {},
-      "exdates": []
+      "exdates": [],
+      "status": {}
     },
     {
       "id": "ev1797004767076phkov",
@@ -58,7 +63,8 @@
       "done": {},
       "date": "2026-12-31",
       "overrides": {},
-      "exdates": []
+      "exdates": [],
+      "status": {}
     },
     {
       "id": "ev179706109910364y35",
@@ -72,7 +78,8 @@
       "done": {},
       "date": "2026-12-12",
       "overrides": {},
-      "exdates": []
+      "exdates": [],
+      "status": {}
     },
     {
       "id": "ev1797004836428hwcwo",
@@ -86,7 +93,10 @@
       "done": {},
       "date": "2026-12-12",
       "overrides": {},
-      "exdates": []
+      "exdates": [],
+      "status": {
+        "2026-12-12": "cancelled"
+      }
     },
     {
       "id": "ev1797004886064mprxz",
@@ -100,7 +110,8 @@
       "done": {},
       "date": "2026-12-12",
       "overrides": {},
-      "exdates": []
+      "exdates": [],
+      "status": {}
     },
     {
       "id": "ev17970052996117ik85",
@@ -114,7 +125,8 @@
       "done": {},
       "date": "2026-12-13",
       "overrides": {},
-      "exdates": []
+      "exdates": [],
+      "status": {}
     },
     {
       "id": "ev1797061888566jy5qy",
@@ -128,7 +140,8 @@
       "done": {},
       "date": "2026-12-14",
       "overrides": {},
-      "exdates": []
+      "exdates": [],
+      "status": {}
     },
     {
       "id": "ev1797005587460y8xij",
@@ -144,7 +157,10 @@
       },
       "date": "2026-12-07",
       "overrides": {},
-      "exdates": []
+      "exdates": [],
+      "status": {
+        "2026-12-07": "done"
+      }
     },
     {
       "id": "ev1797005637898g8wsz",
@@ -160,7 +176,10 @@
       },
       "date": "2026-12-07",
       "overrides": {},
-      "exdates": []
+      "exdates": [],
+      "status": {
+        "2026-12-07": "done"
+      }
     },
     {
       "id": "ev1797005671857ov56k",
@@ -176,7 +195,10 @@
       },
       "date": "2026-12-08",
       "overrides": {},
-      "exdates": []
+      "exdates": [],
+      "status": {
+        "2026-12-08": "done"
+      }
     },
     {
       "id": "ev17970056981898gx89",
@@ -192,7 +214,10 @@
       },
       "date": "2026-12-08",
       "overrides": {},
-      "exdates": []
+      "exdates": [],
+      "status": {
+        "2026-12-08": "done"
+      }
     },
     {
       "id": "ev17970058380019t7ox",
@@ -208,7 +233,10 @@
       },
       "date": "2026-12-09",
       "overrides": {},
-      "exdates": []
+      "exdates": [],
+      "status": {
+        "2026-12-09": "done"
+      }
     },
     {
       "id": "ev1797005860956tybdg",
@@ -224,7 +252,10 @@
       },
       "date": "2026-12-10",
       "overrides": {},
-      "exdates": []
+      "exdates": [],
+      "status": {
+        "2026-12-10": "done"
+      }
     },
     {
       "id": "ev1797005914217ozuvz",
@@ -240,7 +271,10 @@
       },
       "date": "2026-12-10",
       "overrides": {},
-      "exdates": []
+      "exdates": [],
+      "status": {
+        "2026-12-10": "done"
+      }
     },
     {
       "id": "ev17970072398847mvn7",
@@ -254,7 +288,8 @@
       "done": {},
       "date": "2027-02-13",
       "overrides": {},
-      "exdates": []
+      "exdates": [],
+      "status": {}
     },
     {
       "id": "ev1797007496990a909q",
@@ -268,7 +303,8 @@
       "done": {},
       "date": "2026-12-22",
       "overrides": {},
-      "exdates": []
+      "exdates": [],
+      "status": {}
     },
     {
       "id": "ev179700752745755ni9",
@@ -282,7 +318,8 @@
       "done": {},
       "date": "2026-12-23",
       "overrides": {},
-      "exdates": []
+      "exdates": [],
+      "status": {}
     }
   ],
   "shopping": [
