@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "savedAt": 1797085681048,
+  "savedAt": 1797085688692,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -461,6 +461,20 @@
       "repeat": "none",
       "byear": null,
       "price": 1000,
+      "done": {},
+      "date": "2026-12-05",
+      "overrides": {},
+      "exdates": []
+    },
+    {
+      "id": "ev1797085685685toywn",
+      "title": "Амир",
+      "category": "lesson",
+      "time": "",
+      "note": "",
+      "repeat": "none",
+      "byear": null,
+      "price": 900,
       "done": {},
       "date": "2026-12-05",
       "overrides": {},
