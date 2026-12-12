@@ -195,10 +195,15 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
 .stu-bar{height:8px;border-radius:5px;background:var(--bg);border:1px solid var(--border);overflow:hidden;margin-top:4px}
 .stu-bar div{height:100%;background:var(--accent);border-radius:5px;min-width:6px}
 .up-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
-.up-item{border:1px solid var(--border);border-radius:10px;padding:8px 12px;font-size:14px;cursor:pointer;background:var(--bg);color:var(--text)}
-.up-item:hover{border-color:var(--accent)}
-.up-item .up-date{color:var(--muted);font-size:12px;display:block}
+.up-item{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--border);border-radius:12px;padding:12px 14px;cursor:pointer;background:var(--bg);color:var(--text);transition:border-color .2s,background-color .4s,transform .2s,box-shadow .2s}
+.up-item:hover{border-color:var(--accent);transform:translateY(-1px)}
+.up-item .up-left{min-width:0}
+.up-item .up-date{color:var(--accent);font-size:13px;font-weight:600;display:block}
+.up-item .up-title{font-size:15px;font-weight:600;display:block;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .up-item .up-sub{color:var(--muted);font-size:12px;display:block;margin-top:2px}
+.up-item .up-count{flex-shrink:0;font-size:12px;font-weight:600;color:var(--muted);border:1px solid var(--border);border-radius:16px;padding:4px 10px;white-space:nowrap}
+.up-item.up-today .up-count{color:#dc2626;border-color:rgba(220,38,38,.5)}
+.up-item.up-tomorrow .up-count{color:#d97706;border-color:rgba(217,119,6,.5)}
 
 /* Цветная подсветка ближайших событий */
 .up-item.up-birthday{background:rgba(225,29,110,.10);border-color:rgba(225,29,110,.45)}
@@ -1337,6 +1342,7 @@ function renderIncome(){
 function renderUpcoming(){
   var listEl=document.getElementById('upList'); listEl.innerHTML='';
   var t=new Date(); var out=[];
+  var t0=new Date(t.getFullYear(),t.getMonth(),t.getDate());
   for(var i=0;i<31&&out.length<20;i++){
     var d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i);
     var ds=fmt(d.getFullYear(),d.getMonth(),d.getDate());
@@ -1354,17 +1360,37 @@ function renderUpcoming(){
     var item=document.createElement('div'); item.className='up-item';
     if(UP_HIGHLIGHT[it.ev.category]) item.classList.add('up-'+it.ev.category);
     var dt=parseDs(it.ds);
-    var html='<span class="up-date">'+esc(dt.getDate()+' '+MONTHS_GEN[dt.getMonth()])+'</span>'+esc(c.icon+' '+it.ev.title)+(it.ev.repeat&&it.ev.repeat!=='none'?' ↻':'');
+    /* счётчик дней */
+    var dd=Math.round((parseDs(it.ds)-t0)/86400000);
+    var cnt='';
+    if(dd===0) cnt='Сегодня';
+    else if(dd===1) cnt='Завтра';
+    else if(dd<7) cnt='Через '+dd+' '+(dd<5?'дня':'дней');
+    else cnt='Через '+dd+' '+plural(Math.min(dd,20),'дней','дней','дней');
+    if(dd===0) item.classList.add('up-today');
+    else if(dd===1) item.classList.add('up-tomorrow');
+    /* дата с годом, если не текущий */
+    var dTxt=dt.getDate()+' '+MONTHS_GEN[dt.getMonth()];
+    if(dt.getFullYear()!==t.getFullYear()) dTxt+=' '+dt.getFullYear();
+    /* возраст для дня рождения и годовщины */
+    var sub='';
     var yr=parseInt(it.ev.byear,10);
     if(YEAR_CATS[it.ev.category]&&yr>1900&&yr<=dt.getFullYear()){
       var age=dt.getFullYear()-yr;
-      html+='<span class="up-sub">'+esc(it.ev.category==='birthday' ? ('Исполняется '+age+' '+yearsWord(age)) : (age+' '+yearsWord(age)+' вместе'))+'</span>';
+      sub=(it.ev.category==='birthday') ? ('🎂 Исполняется '+age+' '+yearsWord(age)) : (age+' '+yearsWord(age)+' вместе');
     }
-    item.innerHTML=html;
+    var left=document.createElement('div'); left.className='up-left';
+    var dtEl=document.createElement('span'); dtEl.className='up-date'; dtEl.textContent=dTxt; left.appendChild(dtEl);
+    var ttEl=document.createElement('span'); ttEl.className='up-title'; ttEl.textContent=c.icon+' '+it.ev.title+(it.ev.repeat&&it.ev.repeat!=='none'?' ↻':''); left.appendChild(ttEl);
+    if(sub){ var sEl=document.createElement('span'); sEl.className='up-sub'; sEl.textContent=sub; left.appendChild(sEl); }
+    var cEl=document.createElement('span'); cEl.className='up-count'; cEl.textContent=cnt;
+    item.appendChild(left); item.appendChild(cEl);
     (function(ds){ item.addEventListener('click', function(){ selectDay(ds); window.scrollTo({top:0,behavior:'smooth'}); }); })(it.ds);
     listEl.appendChild(item);
   });
 }
+
+
 
 /* ---- Shopping list ---- */
 var shopItems=[], shopOpen=true;
