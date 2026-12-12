@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "savedAt": 1797095380577,
+  "savedAt": 1797098172944,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -502,6 +502,20 @@
       "status": {
         "2026-12-06": "done"
       }
+    },
+    {
+      "id": "ev1797098169939xpdvq",
+      "title": "Арпп",
+      "category": "event",
+      "time": "",
+      "note": "",
+      "repeat": "none",
+      "byear": null,
+      "price": 1000,
+      "done": {},
+      "date": "2026-12-14",
+      "overrides": {},
+      "exdates": []
     }
   ],
   "shopping": [
