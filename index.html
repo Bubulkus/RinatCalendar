@@ -87,6 +87,8 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
 .day.cell-birthday{background-color:rgba(225,29,110,.11)}
 .day.cell-anniversary{background-color:rgba(192,38,211,.11)}
 .day.cell-holiday{background-color:rgba(22,163,74,.11)}
+.day.cell-income{background-color:rgba(245,158,11,.12)}
+[data-theme="dark"] .day.cell-income{background-color:rgba(245,158,11,.20);border-color:rgba(245,158,11,.55);box-shadow:0 0 12px rgba(245,158,11,.35);--glow-strong:rgba(245,158,11,.6)}
 [data-theme="dark"] .day.cell-important{background-color:rgba(239,68,68,.20);border-color:rgba(239,68,68,.55);box-shadow:0 0 12px rgba(239,68,68,.35);--glow-strong:rgba(239,68,68,.6)}
 [data-theme="dark"] .day.cell-birthday{background-color:rgba(225,29,110,.22);border-color:rgba(225,29,110,.55);box-shadow:0 0 12px rgba(225,29,110,.35);--glow-strong:rgba(225,29,110,.6)}
 [data-theme="dark"] .day.cell-anniversary{background-color:rgba(217,70,239,.22);border-color:rgba(217,70,239,.55);box-shadow:0 0 12px rgba(217,70,239,.35);--glow-strong:rgba(217,70,239,.6)}
@@ -180,6 +182,8 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
 .chip.chip-moved{color:#d97706;border-color:rgba(217,119,6,.4)}
 .chip.chip-cancel{color:var(--del);border-color:var(--del)}
 .chip.chip-miss{color:var(--muted);border-color:var(--border)}
+.chip.chip-income{color:#b45309;border-color:rgba(180,83,9,.45)}
+[data-theme="dark"] .chip.chip-income{color:#fbbf24;border-color:rgba(251,191,36,.45)}
 .chip-diff-up{color:#16a34a;border-color:rgba(22,163,74,.4)}
 .chip-diff-down{color:var(--del);border-color:var(--del)}
 .income-students{margin-top:14px}
@@ -205,6 +209,10 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
 .up-item.up-holiday .up-date{color:#16a34a}
 .up-item.up-important{background:rgba(220,38,38,.10);border-color:rgba(220,38,38,.5)}
 .up-item.up-important .up-date{color:#dc2626}
+.up-item.up-income{background:rgba(245,158,11,.10);border-color:rgba(245,158,11,.45)}
+.up-item.up-income .up-date{color:#b45309}
+[data-theme="dark"] .up-item.up-income{background:rgba(245,158,11,.18);box-shadow:0 0 10px rgba(245,158,11,.3)}
+[data-theme="dark"] .up-item.up-income .up-date{color:#fbbf24}
 [data-theme="dark"] .up-item.up-birthday{background:rgba(225,29,110,.20);box-shadow:0 0 10px rgba(225,29,110,.35)}
 [data-theme="dark"] .up-item.up-anniversary{background:rgba(217,70,239,.20);box-shadow:0 0 10px rgba(217,70,239,.35)}
 [data-theme="dark"] .up-item.up-holiday{background:rgba(34,197,94,.20);box-shadow:0 0 10px rgba(34,197,94,.35)}
@@ -378,7 +386,7 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
       <div style="flex:1"><label>Время</label><input id="aTime" type="time"></div>
     </div>
     <div id="aYearWrap" style="display:none"><label id="aYearLabel">Год (необязательно)</label><input id="aYear" type="number" min="1900" max="2100" placeholder="например, 1995"></div>
-    <div id="aPriceWrap" style="display:none"><label>Цена занятия, ₽</label><input id="aPrice" type="number" min="0" step="100" value="1000"></div>
+    <div id="aPriceWrap" style="display:none"><label id="aPriceLabel">Цена занятия, ₽</label><input id="aPrice" type="number" min="0" step="100" value="1000"></div>
     <label>Заметка (необязательно)</label><textarea id="aNote" maxlength="300"></textarea>
     <label>Повтор</label>
     <select id="aRepeat">
@@ -404,7 +412,7 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
       <div style="flex:1"><label>Время</label><input id="eTime" type="time"></div>
     </div>
     <div id="eYearWrap" style="display:none"><label id="eYearLabel">Год (необязательно)</label><input id="eYear" type="number" min="1900" max="2100" placeholder="например, 1995"></div>
-    <div id="ePriceWrap" style="display:none"><label>Цена занятия, ₽</label><input id="ePrice" type="number" min="0" step="100" value="1000"></div>
+    <div id="ePriceWrap" style="display:none"><label id="ePriceLabel">Цена занятия, ₽</label><input id="ePrice" type="number" min="0" step="100" value="1000"></div>
     <label>Заметка</label><textarea id="eNote" maxlength="300"></textarea>
     <label>Повтор</label>
     <select id="eRepeat">
@@ -528,12 +536,13 @@ var CATS = [
   {id:'event',       name:'Событие',       icon:'✏️', color:'#8b5cf6'},
   {id:'holiday',     name:'Праздник',      icon:'🎉', color:'#16a34a'},
   {id:'important',   name:'Важное дело',   icon:'🔥', color:'#dc2626'},
+  {id:'income',      name:'Доход',         icon:'💵', color:'#f59e0b'},
   {id:'other',       name:'Другое',        icon:'📎', color:'#6b7280'}
 ];
 var LEGACY = {'task':'lesson','duty':'other','work':'show'};
 var YEAR_CATS = {birthday:1, anniversary:1};
-var CAT_PRIO = {important:4, birthday:3, anniversary:2, holiday:1};
-var UP_HIGHLIGHT = {birthday:1, anniversary:1, holiday:1, important:1};
+var CAT_PRIO = {important:4, birthday:3, anniversary:2, holiday:1, income:0.5};
+var UP_HIGHLIGHT = {birthday:1, anniversary:1, holiday:1, important:1, income:1};
 var DEFAULT_PRICE = 1000;
 function catOf(id){
   for(var i=0;i<CATS.length;i++) if(CATS[i].id===id) return CATS[i];
@@ -975,10 +984,10 @@ function renderDayPanel(){
     }
     var ic=document.createElement('span'); ic.textContent=c.icon; top.appendChild(ic);
     var t=document.createElement('div'); t.className='ev-title'; t.textContent=ev.title; top.appendChild(t);
-    if(isLesson){
+    if(isLesson||ev.category==='income'){
       var pr=document.createElement('span'); pr.className='ev-price';
-      var pp=parseInt(ev.price,10); if(isNaN(pp)||pp<0) pp=DEFAULT_PRICE;
-      pr.textContent=money(pp); top.appendChild(pr);
+      var pp=parseInt(ev.price,10); if(isNaN(pp)||pp<0) pp=(ev.category==='income')?0:DEFAULT_PRICE;
+      pr.textContent=(ev.category==='income'?'+ ':'')+money(pp); top.appendChild(pr);
     }
     if(ev.repeat&&ev.repeat!=='none'){ var rp=document.createElement('span'); rp.className='ev-meta'; rp.textContent='↻ '+(ev.repeat==='weekly'?'каждую неделю':ev.repeat==='monthly'?'каждый месяц':ev.repeat==='yearly'?'каждый год':'каждый день'); top.appendChild(rp); }
     if(ev.time){ var tm=document.createElement('span'); tm.className='ev-meta'; tm.textContent=ev.time; top.appendChild(tm); }
@@ -1051,12 +1060,18 @@ function syncYearField(catSel, wrapEl, labelEl){
     wrapEl.style.display='none';
   }
 }
-function syncPriceField(catSel, wrapEl){
-  wrapEl.style.display = catSel.value==='lesson' ? 'block' : 'none';
+function syncPriceField(catSel, wrapEl, labelEl){
+  var c=catSel.value;
+  if(c==='lesson'||c==='income'){
+    wrapEl.style.display='block';
+    if(labelEl) labelEl.textContent = c==='lesson' ? 'Цена занятия, ₽' : 'Сумма дохода, ₽';
+  } else {
+    wrapEl.style.display='none';
+  }
 }
 document.getElementById('aCategory').addEventListener('change', function(){
   syncYearField(document.getElementById('aCategory'), document.getElementById('aYearWrap'), document.getElementById('aYearLabel'));
-  syncPriceField(document.getElementById('aCategory'), document.getElementById('aPriceWrap'));
+  syncPriceField(document.getElementById('aCategory'), document.getElementById('aPriceWrap'), document.getElementById('aPriceLabel'));
   var c=this.value;
   var rep=document.getElementById('aRepeat');
   if(c==='lesson'){ rep.value='weekly'; }
@@ -1065,7 +1080,7 @@ document.getElementById('aCategory').addEventListener('change', function(){
 });
 document.getElementById('eCategory').addEventListener('change', function(){
   syncYearField(document.getElementById('eCategory'), document.getElementById('eYearWrap'), document.getElementById('eYearLabel'));
-  syncPriceField(document.getElementById('eCategory'), document.getElementById('ePriceWrap'));
+  syncPriceField(document.getElementById('eCategory'), document.getElementById('ePriceWrap'), document.getElementById('ePriceLabel'));
 });
 
 /* ---- Add modal ---- */
@@ -1100,7 +1115,7 @@ document.getElementById('addSave').addEventListener('click', function(){
     note:document.getElementById('aNote').value.trim(),
     repeat:document.getElementById('aRepeat').value,
     byear:parseYearInput(document.getElementById('aYear').value),
-    price:cat==='lesson'?parsePriceInput(document.getElementById('aPrice').value):DEFAULT_PRICE,
+    price:(cat==='lesson'||cat==='income')?parsePriceInput(document.getElementById('aPrice').value):DEFAULT_PRICE,
     done:{},
     date:selDate, overrides:{}, exdates:[]
   };
@@ -1122,7 +1137,7 @@ function openEdit(view, ds){
   var pp=parseInt(view.price,10);
   document.getElementById('ePrice').value=(isNaN(pp)||pp<0)?DEFAULT_PRICE:pp;
   syncYearField(document.getElementById('eCategory'), document.getElementById('eYearWrap'), document.getElementById('eYearLabel'));
-  syncPriceField(document.getElementById('eCategory'), document.getElementById('ePriceWrap'));
+  syncPriceField(document.getElementById('eCategory'), document.getElementById('ePriceWrap'), document.getElementById('ePriceLabel'));
   var g=document.getElementById('scopeGroup');
   g.style.display=(view.repeat&&view.repeat!=='none')?'block':'none';
   document.getElementById('scopeAll').checked=true;
@@ -1140,7 +1155,7 @@ document.getElementById('editSave').addEventListener('click', function(){
     time:document.getElementById('eTime').value,
     note:document.getElementById('eNote').value.trim(),
     byear:parseYearInput(document.getElementById('eYear').value),
-    price:cat==='lesson'?parsePriceInput(document.getElementById('ePrice').value):DEFAULT_PRICE
+    price:(cat==='lesson'||cat==='income')?parsePriceInput(document.getElementById('ePrice').value):DEFAULT_PRICE
   };
   var rep=document.getElementById('eRepeat').value;
   var one=document.getElementById('scopeOne').checked && base.repeat && base.repeat!=='none';
@@ -1219,35 +1234,45 @@ function animateMoney(el, target){
   }
   requestAnimationFrame(step);
 }
-function monthStats(y, m, limitDs){
+
+function monthStats(y, m, cap){
   var t=new Date();
   var tStr=fmt(t.getFullYear(),t.getMonth(),t.getDate());
   var dim=new Date(y,m+1,0).getDate();
-  var res={total:0,planSum:0,sum:0,cnt:0,miss:0,moved:0,cancel:0,students:{}};
+  var res={total:0,planSum:0,sum:0,cnt:0,miss:0,moved:0,cancel:0,students:{},incCnt:0,incSum:0,incPlan:0,incPlanSum:0};
   for(var d=1;d<=dim;d++){
     var ds=fmt(y,m,d);
-    if(limitDs&&ds>limitDs) break;
+    var active=(cap===null)?true:(ds<=cap);
     var isPast=ds<tStr;
     var evs=eventsFor(ds);
     for(var j=0;j<evs.length;j++){
       var ev=evs[j];
+      if(ev.category==='income'){
+        var ip=parseInt(ev.price,10); if(isNaN(ip)||ip<0) ip=0;
+        if(active){ res.sum+=ip; res.incCnt++; res.incSum+=ip; }
+        else { res.incPlan++; res.incPlanSum+=ip; }
+        continue;
+      }
       if(ev.category!=='lesson') continue;
       var lp=parseInt(ev.price,10); if(isNaN(lp)||lp<0) lp=DEFAULT_PRICE;
       res.total++; res.planSum+=lp;
       var st=ev.status&&ev.status[ds];
       if(st==='done'){
-        res.sum+=lp; res.cnt++;
-        var nm=(String(ev.title||'').trim().split(/\s+/)[0])||'Без имени';
-        var s=res.students[nm]||(res.students[nm]={cnt:0,sum:0});
-        s.cnt++; s.sum+=lp;
+        if(active){
+          res.sum+=lp; res.cnt++;
+          var nm=(String(ev.title||'').trim().split(/\s+/)[0])||'Без имени';
+          var s=res.students[nm]||(res.students[nm]={cnt:0,sum:0});
+          s.cnt++; s.sum+=lp;
+        }
       }
-      else if(st==='moved') res.moved++;
-      else if(st==='cancelled') res.cancel++;
-      else if(isPast) res.miss++;
+      else if(st==='moved'){ if(active) res.moved++; }
+      else if(st==='cancelled'){ if(active) res.cancel++; }
+      else if(isPast&&active) res.miss++;
     }
   }
   return res;
 }
+
 function renderIncome(){
   var titleEl=document.getElementById('incomeTitle');
   var bodyEl=document.getElementById('incomeBody');
@@ -1256,8 +1281,8 @@ function renderIncome(){
   var tStr=fmt(t.getFullYear(),t.getMonth(),t.getDate());
   var isCurMonth=(viewYear===t.getFullYear()&&viewMonth===t.getMonth());
   var isPastMonth=(viewYear<t.getFullYear()||(viewYear===t.getFullYear()&&viewMonth<t.getMonth()));
-  var cur=monthStats(viewYear,viewMonth,isCurMonth?tStr:null);
-  if(!cur.total){
+  var cur=monthStats(viewYear,viewMonth,isPastMonth?null:tStr);
+  if(!cur.total&&!cur.incCnt&&!cur.incPlan){
     lastIncomeShown=-1;
     bodyEl.innerHTML='<div class="empty">Занятий в этом месяце нет.</div>';
     return;
@@ -1267,7 +1292,7 @@ function renderIncome(){
   if(isCurMonth||isPastMonth){
     var pmY=(viewMonth===0)?viewYear-1:viewYear, pmM=(viewMonth===0)?11:viewMonth-1;
     var prev=monthStats(pmY,pmM,isCurMonth?tStr:null);
-    if(prev.cnt>0||cur.cnt>0){
+    if(prev.cnt>0||cur.cnt>0||prev.incCnt>0||cur.incCnt>0){
       var diff=cur.sum-prev.sum;
       var lbl=MONTHS[pmM].toLowerCase();
       if(diff>0) diffHtml='<span class="chip chip-diff-up">↗ +'+esc(money(diff))+' к '+esc(lbl)+'</span>';
@@ -1282,6 +1307,7 @@ function renderIncome(){
   var chips='<div class="income-chips">';
   chips+='<span class="chip chip-plan">Планируется: '+cur.total+' '+plural(cur.total,'занятие','занятия','занятий')+' · '+esc(money(cur.planSum))+'</span>';
   chips+='<span class="chip chip-done">Проведено: '+cur.cnt+'</span>';
+  if(cur.incCnt||cur.incPlan) chips+='<span class="chip chip-income">💵 Прочий доход: '+esc(money(cur.incSum))+(cur.incPlan?' · планируется ещё '+esc(money(cur.incPlanSum)):'')+'</span>';
   if(cur.moved) chips+='<span class="chip chip-moved">Перенесено: '+cur.moved+'</span>';
   if(cur.cancel) chips+='<span class="chip chip-cancel">Отменено: '+cur.cancel+'</span>';
   if(cur.miss) chips+='<span class="chip chip-miss">Пропущено: '+cur.miss+'</span>';
