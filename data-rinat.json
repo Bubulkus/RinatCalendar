@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "savedAt": 1797068992359,
+  "savedAt": 1797069048344,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -333,22 +333,22 @@
     {
       "id": "sh1797061229919u78hp",
       "text": "Выключатель двойной два",
-      "done": false
+      "done": true
     },
     {
       "id": "sh1797061238074k4s6y",
       "text": "Труба вентиляции 120-125",
-      "done": false
+      "done": true
     },
     {
       "id": "sh17970618205408qb0h",
       "text": "Пена монтажная маленький балончик",
-      "done": false
+      "done": true
     },
     {
       "id": "sh1797062522100iafcw",
       "text": "Пакетики маленькие целофановые 2 пачки",
-      "done": false
+      "done": true
     }
   ],
   "settings": {
