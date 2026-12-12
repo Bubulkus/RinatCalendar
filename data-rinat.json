@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "savedAt": 1797100558154,
+  "savedAt": 1797100571723,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -502,66 +502,6 @@
       "status": {
         "2026-12-06": "done"
       }
-    },
-    {
-      "id": "ev1797098169939xpdvq",
-      "title": "Арпп",
-      "category": "event",
-      "time": "",
-      "note": "",
-      "repeat": "none",
-      "byear": null,
-      "price": 1000,
-      "done": {},
-      "date": "2026-12-14",
-      "overrides": {},
-      "exdates": [],
-      "status": {}
-    },
-    {
-      "id": "ev1797098234751z4b4k",
-      "title": "Рлр",
-      "category": "income",
-      "time": "",
-      "note": "",
-      "repeat": "none",
-      "byear": null,
-      "price": 1000,
-      "done": {},
-      "date": "2026-12-14",
-      "overrides": {},
-      "exdates": [],
-      "status": {}
-    },
-    {
-      "id": "ev1797099980641n2mnx",
-      "title": "опр  пвопа ро",
-      "category": "other",
-      "time": "",
-      "note": "",
-      "repeat": "none",
-      "byear": null,
-      "price": 1000,
-      "done": {},
-      "date": "2026-12-14",
-      "overrides": {},
-      "exdates": [],
-      "status": {}
-    },
-    {
-      "id": "ev1797099992680c25o4",
-      "title": "п оапо па орап ро",
-      "category": "other",
-      "time": "",
-      "note": "",
-      "repeat": "none",
-      "byear": null,
-      "price": 1000,
-      "done": {},
-      "date": "2026-12-14",
-      "overrides": {},
-      "exdates": [],
-      "status": {}
     }
   ],
   "shopping": [
