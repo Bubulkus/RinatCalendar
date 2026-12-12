@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "savedAt": 1797085624800,
+  "savedAt": 1797085650823,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -417,6 +417,20 @@
       "status": {
         "2026-12-03": "done"
       }
+    },
+    {
+      "id": "ev1797085647820l4nka",
+      "title": "Муслим",
+      "category": "lesson",
+      "time": "",
+      "note": "",
+      "repeat": "none",
+      "byear": null,
+      "price": 1000,
+      "done": {},
+      "date": "2026-12-04",
+      "overrides": {},
+      "exdates": []
     }
   ],
   "shopping": [
