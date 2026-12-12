@@ -716,7 +716,15 @@ function renderCalendar(){
     cell.appendChild(num);
     var evs=eventsFor(ds);
 	var lessonsCount=0;
-    for(var li=0;li<evs.length;li++){ if(evs[li].category==='lesson') lessonsCount++; }
+    var isPastDay=ds<tStr;
+    for(var li=0;li<evs.length;li++){
+      if(evs[li].category!=='lesson') continue;
+      if(isPastDay){
+        if(evs[li].status&&evs[li].status[ds]==='done') lessonsCount++;
+      } else {
+        lessonsCount++;
+      }
+    }
 
     if(evs.length){
       var best=null;
