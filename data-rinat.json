@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "savedAt": 1797093240536,
+  "savedAt": 1797093305483,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -502,6 +502,62 @@
       "status": {
         "2026-12-06": "done"
       }
+    },
+    {
+      "id": "ev179709327259741yd8",
+      "title": "йцу",
+      "category": "other",
+      "time": "",
+      "note": "",
+      "repeat": "none",
+      "byear": null,
+      "price": 1000,
+      "done": {},
+      "date": "2026-12-04",
+      "overrides": {},
+      "exdates": []
+    },
+    {
+      "id": "ev1797093290353nz3ce",
+      "title": "йцу",
+      "category": "other",
+      "time": "",
+      "note": "",
+      "repeat": "none",
+      "byear": null,
+      "price": 1000,
+      "done": {},
+      "date": "2026-12-04",
+      "overrides": {},
+      "exdates": []
+    },
+    {
+      "id": "ev1797093295534d6gms",
+      "title": "уцй",
+      "category": "other",
+      "time": "",
+      "note": "",
+      "repeat": "none",
+      "byear": null,
+      "price": 1000,
+      "done": {},
+      "date": "2026-12-04",
+      "overrides": {},
+      "exdates": []
+    },
+    {
+      "id": "ev1797093302479o07o8",
+      "title": "фывфыв",
+      "category": "other",
+      "time": "",
+      "note": "",
+      "repeat": "none",
+      "byear": null,
+      "price": 1000,
+      "done": {},
+      "date": "2026-12-04",
+      "overrides": {},
+      "exdates": []
     }
   ],
   "shopping": [
