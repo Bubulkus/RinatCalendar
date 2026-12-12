@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "savedAt": 1797069072137,
+  "savedAt": 1797069081623,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -45,7 +45,7 @@
       "time": "",
       "note": "",
       "repeat": "yearly",
-      "byear": 2016,
+      "byear": 2017,
       "price": 1000,
       "done": {},
       "date": "2026-12-21",
