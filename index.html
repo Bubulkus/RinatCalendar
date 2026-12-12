@@ -554,6 +554,15 @@ try{
 function persist(){ try{ localStorage.setItem(storeKey, JSON.stringify(events)); }catch(err){ showBanner('Не удалось сохранить записи: '+err.message); } }
 function persistSettings(){ try{ localStorage.setItem(setKey, JSON.stringify(settings)); }catch(e){} }
 function showBanner(msg){ var b=document.getElementById('errorBanner'); b.textContent=msg; b.classList.add('show'); }
+function setupBackdropClose(bd, extra){
+  var downOnBackdrop=false;
+  bd.addEventListener('pointerdown', function(e){ downOnBackdrop=(e.target===bd); });
+  bd.addEventListener('click', function(e){
+    if(downOnBackdrop && e.target===bd){ if(!extra || extra()) bd.classList.remove('open'); }
+    downOnBackdrop=false;
+  });
+}
+
 window.addEventListener('error', function(ev){ try{ showBanner('Ошибка: '+(ev.message||'неизвестная')); }catch(e){} });
 
 /* ---- Theme ---- */
@@ -650,7 +659,7 @@ document.getElementById('openSettings').addEventListener('click', function(){
   setBackdrop.classList.add('open');
 });
 document.getElementById('setCancel').addEventListener('click', function(){ setBackdrop.classList.remove('open'); });
-setBackdrop.addEventListener('click', function(e){ if(e.target===setBackdrop) setBackdrop.classList.remove('open'); });
+setupBackdropClose(setBackdrop);
 document.getElementById('setSave').addEventListener('click', function(){
   settings={
     name:document.getElementById('sName').value.trim().slice(0,40),
@@ -720,10 +729,12 @@ function renderCalendar(){
     for(var li=0;li<evs.length;li++){
       if(evs[li].category!=='lesson') continue;
       if(isPastDay){
-        if(evs[li].status&&evs[li].status[ds]==='done') lessonsCount++;
+        var st=evs[li].status&&evs[li].status[ds];
+        if(st!=='moved'&&st!=='cancelled') lessonsCount++;
       } else {
         lessonsCount++;
       }
+
     }
 
     if(evs.length){
@@ -1014,7 +1025,7 @@ function openAdd(){
 }
 document.getElementById('addOpenBtn').addEventListener('click', openAdd);
 document.getElementById('addCancel').addEventListener('click', function(){ addBackdrop.classList.remove('open'); });
-addBackdrop.addEventListener('click', function(e){ if(e.target===addBackdrop) addBackdrop.classList.remove('open'); });
+setupBackdropClose(addBackdrop);
 document.getElementById('addSave').addEventListener('click', function(){
   var title=document.getElementById('aTitle').value.trim();
   if(!title){ alert('Введите название события'); return; }
@@ -1056,7 +1067,7 @@ function openEdit(view, ds){
   editBackdrop.classList.add('open');
 }
 document.getElementById('editCancel').addEventListener('click', function(){ editBackdrop.classList.remove('open'); });
-editBackdrop.addEventListener('click', function(e){ if(e.target===editBackdrop) editBackdrop.classList.remove('open'); });
+setupBackdropClose(editBackdrop);
 document.getElementById('editSave').addEventListener('click', function(){
   if(!editCtx) return;
   var base=editCtx.base, ds=editCtx.date;
@@ -1092,7 +1103,7 @@ function openDelete(view, ds){
   delBackdrop.classList.add('open');
 }
 document.getElementById('delCancel').addEventListener('click', function(){ delBackdrop.classList.remove('open'); });
-delBackdrop.addEventListener('click', function(e){ if(e.target===delBackdrop) delBackdrop.classList.remove('open'); });
+setupBackdropClose(delBackdrop);
 document.getElementById('delConfirm').addEventListener('click', function(){
   if(!delCtx) return;
   var base=delCtx.base, ds=delCtx.date;
@@ -1116,7 +1127,7 @@ function openStatus(view, ds){
   statusBackdrop.classList.add('open');
 }
 document.getElementById('statusCancel').addEventListener('click', function(){ statusBackdrop.classList.remove('open'); });
-statusBackdrop.addEventListener('click', function(e){ if(e.target===statusBackdrop) statusBackdrop.classList.remove('open'); });
+setupBackdropClose(statusBackdrop);
 document.getElementById('statusSave').addEventListener('click', function(){
   if(!statusCtx) return;
   var base=statusCtx.base, ds=statusCtx.date;
@@ -1401,7 +1412,7 @@ function openProfileSetup(isSwitch){profIsSwitch=!!isSwitch;document.getElementB
 document.getElementById('profName').addEventListener('input',function(){var sEl=document.getElementById('profSlug');if(!sEl.dataset.touched)sEl.value=slugify(this.value);});
 document.getElementById('profSlug').addEventListener('input',function(){this.dataset.touched='1';});
 document.getElementById('profCancel').addEventListener('click',function(){profBackdrop.classList.remove('open');});
-profBackdrop.addEventListener('click',function(e){if(e.target===profBackdrop&&profIsSwitch)profBackdrop.classList.remove('open');});
+setupBackdropClose(profBackdrop, function(){ return profIsSwitch; });
 document.getElementById('profSave').addEventListener('click',async function(){
  var nm=document.getElementById('profName').value.trim();
  if(!nm){alert('Введите имя');return;}
