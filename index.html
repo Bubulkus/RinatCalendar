@@ -1253,7 +1253,7 @@ function monthStats(y, m, cap){
   var t=new Date();
   var tStr=fmt(t.getFullYear(),t.getMonth(),t.getDate());
   var dim=new Date(y,m+1,0).getDate();
-  var res={total:0,planSum:0,sum:0,cnt:0,miss:0,moved:0,cancel:0,students:{},incCnt:0,incSum:0,incPlan:0,incPlanSum:0};
+  var res={total:0,planSum:0,sum:0,lessonSum:0,cnt:0,miss:0,moved:0,cancel:0,students:{},incCnt:0,incSum:0,incPlan:0,incPlanSum:0};
   for(var d=1;d<=dim;d++){
     var ds=fmt(y,m,d);
     var active=(cap===null)?true:(ds<=cap);
@@ -1273,7 +1273,7 @@ function monthStats(y, m, cap){
       var st=ev.status&&ev.status[ds];
       if(st==='done'){
         if(active){
-          res.sum+=lp; res.cnt++;
+          res.sum+=lp; res.lessonSum+=lp; res.cnt++;
           var nm=(String(ev.title||'').trim().split(/\s+/)[0])||'Без имени';
           var s=res.students[nm]||(res.students[nm]={cnt:0,sum:0});
           s.cnt++; s.sum+=lp;
@@ -1320,7 +1320,7 @@ function renderIncome(){
   /* цветные чипы */
   var chips='<div class="income-chips">';
   chips+='<span class="chip chip-plan">Планируется: '+cur.total+' '+plural(cur.total,'занятие','занятия','занятий')+' · '+esc(money(cur.planSum))+'</span>';
-  chips+='<span class="chip chip-done">Проведено: '+cur.cnt+'</span>';
+  chips+='<span class="chip chip-done">Проведено: '+cur.cnt+' '+plural(cur.cnt,'занятие','занятия','занятий')+' · '+esc(money(cur.lessonSum))+'</span>';
   if(cur.incCnt||cur.incPlan) chips+='<span class="chip chip-income">💵 Прочий доход: '+esc(money(cur.incSum))+(cur.incPlan?' · планируется ещё '+esc(money(cur.incPlanSum)):'')+'</span>';
   if(cur.moved) chips+='<span class="chip chip-moved">Перенесено: '+cur.moved+'</span>';
   if(cur.cancel) chips+='<span class="chip chip-cancel">Отменено: '+cur.cancel+'</span>';
