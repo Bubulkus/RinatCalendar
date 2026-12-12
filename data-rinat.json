@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "savedAt": 1797069081623,
+  "savedAt": 1797069143649,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -322,6 +322,20 @@
       "overrides": {},
       "exdates": [],
       "status": {}
+    },
+    {
+      "id": "ev1797069140647qqf7s",
+      "title": "Годовщина Знакомства",
+      "category": "anniversary",
+      "time": "",
+      "note": "",
+      "repeat": "yearly",
+      "byear": 2016,
+      "price": 1000,
+      "done": {},
+      "date": "2027-09-03",
+      "overrides": {},
+      "exdates": []
     }
   ],
   "shopping": [
