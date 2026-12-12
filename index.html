@@ -166,6 +166,29 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
 .income-body{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-top:4px}
 .income-value{font-size:28px;font-weight:700;letter-spacing:.3px}
 .income-sub{color:var(--muted);font-size:14px;line-height:1.5}
+.income-top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.income-bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--bg);border:1px solid var(--border);margin:12px 0 4px}
+.income-bar span{width:0}
+.income-bar .seg-done{background:#16a34a}
+.income-bar .seg-moved{background:#d97706}
+.income-bar .seg-cancel{background:#dc2626}
+.income-bar .seg-miss{background:#94a3b8}
+.income-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{font-size:13px;font-weight:600;border-radius:20px;padding:4px 12px;border:1px solid;background:var(--bg)}
+.chip.chip-plan{color:var(--accent);border-color:rgba(59,130,246,.4)}
+.chip.chip-done{color:#16a34a;border-color:rgba(22,163,74,.4)}
+.chip.chip-moved{color:#d97706;border-color:rgba(217,119,6,.4)}
+.chip.chip-cancel{color:var(--del);border-color:var(--del)}
+.chip.chip-miss{color:var(--muted);border-color:var(--border)}
+.chip-diff-up{color:#16a34a;border-color:rgba(22,163,74,.4)}
+.chip-diff-down{color:var(--del);border-color:var(--del)}
+.income-students{margin-top:14px}
+.income-students h4{font-size:14px;color:var(--muted);margin-bottom:8px;font-weight:600}
+.stu-row{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.stu-name{flex:0 0 110px;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stu-bar{flex:1;height:8px;border-radius:5px;background:var(--bg);border:1px solid var(--border);overflow:hidden}
+.stu-bar i{display:block;height:100%;background:var(--accent);border-radius:5px}
+.stu-val{flex:0 0 auto;font-size:13px;color:var(--muted);white-space:nowrap}
 .up-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
 .up-item{border:1px solid var(--border);border-radius:10px;padding:8px 12px;font-size:14px;cursor:pointer;background:var(--bg);color:var(--text)}
 .up-item:hover{border-color:var(--accent)}
@@ -1195,43 +1218,91 @@ function animateMoney(el, target){
   }
   requestAnimationFrame(step);
 }
+function monthStats(y, m, limitDs){
+  var t=new Date();
+  var tStr=fmt(t.getFullYear(),t.getMonth(),t.getDate());
+  var dim=new Date(y,m+1,0).getDate();
+  var res={total:0,planSum:0,sum:0,cnt:0,miss:0,moved:0,cancel:0,students:{}};
+  for(var d=1;d<=dim;d++){
+    var ds=fmt(y,m,d);
+    if(limitDs&&ds>limitDs) break;
+    var isPast=ds<tStr;
+    var evs=eventsFor(ds);
+    for(var j=0;j<evs.length;j++){
+      var ev=evs[j];
+      if(ev.category!=='lesson') continue;
+      var lp=parseInt(ev.price,10); if(isNaN(lp)||lp<0) lp=DEFAULT_PRICE;
+      res.total++; res.planSum+=lp;
+      var st=ev.status&&ev.status[ds];
+      if(st==='done'){
+        res.sum+=lp; res.cnt++;
+        var nm=(String(ev.title||'').trim().split(/\s+/)[0])||'Без имени';
+        var s=res.students[nm]||(res.students[nm]={cnt:0,sum:0});
+        s.cnt++; s.sum+=lp;
+      }
+      else if(st==='moved') res.moved++;
+      else if(st==='cancelled') res.cancel++;
+      else if(isPast) res.miss++;
+    }
+  }
+  return res;
+}
 function renderIncome(){
   var titleEl=document.getElementById('incomeTitle');
   var bodyEl=document.getElementById('incomeBody');
   titleEl.textContent='💰 Доход за '+MONTHS[viewMonth].toLowerCase()+' '+viewYear;
   var t=new Date();
   var tStr=fmt(t.getFullYear(),t.getMonth(),t.getDate());
-  var sum=0, cnt=0, miss=0, movedCnt=0, cancelCnt=0, total=0, planSum=0, anyLesson=false;
-  var dim=new Date(viewYear,viewMonth+1,0).getDate();
-  for(var d=1;d<=dim;d++){
-    var ds=fmt(viewYear,viewMonth,d);
-    var isPast=ds<tStr;
-    var evs=eventsFor(ds);
-    for(var j=0;j<evs.length;j++){
-      var ev=evs[j];
-      if(ev.category!=='lesson') continue;
-      anyLesson=true;
-      var lp=parseInt(ev.price,10); if(isNaN(lp)||lp<0) lp=DEFAULT_PRICE;
-      total++; planSum+=lp;
-      var st=ev.status&&ev.status[ds];
-      if(st==='done'){ sum+=lp; cnt++; }
-      else if(st==='moved') movedCnt++;
-      else if(st==='cancelled') cancelCnt++;
-      else if(isPast) miss++;
-    }
-  }
-  if(!anyLesson){
+  var isCurMonth=(viewYear===t.getFullYear()&&viewMonth===t.getMonth());
+  var isPastMonth=(viewYear<t.getFullYear()||(viewYear===t.getFullYear()&&viewMonth<t.getMonth()));
+  var cur=monthStats(viewYear,viewMonth,isCurMonth?tStr:null);
+  if(!cur.total){
     lastIncomeShown=-1;
     bodyEl.innerHTML='<div class="empty">Занятий в этом месяце нет.</div>';
     return;
   }
-  bodyEl.innerHTML='<div class="income-value" id="incomeValue">'+esc(money(sum))+'</div>'+
-    '<div class="income-sub">Планируется: '+total+' '+plural(total,'занятие','занятия','занятий')+' на '+money(planSum)+'</div>'+
-    '<div class="income-sub">Проведено: '+cnt+' '+plural(cnt,'занятие','занятия','занятий')+'</div>'+
-    '<div class="income-sub">Перенесено: '+movedCnt+' '+plural(movedCnt,'занятие','занятия','занятий')+'</div>'+
-    '<div class="income-sub">Отменено: '+cancelCnt+' '+plural(cancelCnt,'занятие','занятия','занятий')+'</div>'+
-    '<div class="income-sub"'+(miss?' style="color:#dc2626"':'')+'>Пропущено: '+miss+' '+plural(miss,'занятие','занятия','занятий')+'</div>';
-  animateMoney(document.getElementById('incomeValue'), sum);
+  /* сравнение с прошлым месяцем */
+  var diffHtml='';
+  if(isCurMonth||isPastMonth){
+    var pmY=(viewMonth===0)?viewYear-1:viewYear, pmM=(viewMonth===0)?11:viewMonth-1;
+    var prev=monthStats(pmY,pmM,isCurMonth?tStr:null);
+    if(prev.cnt>0||cur.cnt>0){
+      var diff=cur.sum-prev.sum;
+      var lbl=MONTHS[pmM].toLowerCase();
+      if(diff>0) diffHtml='<span class="chip chip-diff-up">↗ +'+esc(money(diff))+' к '+esc(lbl)+'</span>';
+      else if(diff<0) diffHtml='<span class="chip chip-diff-down">↘ −'+esc(money(-diff))+' к '+esc(lbl)+'</span>';
+      else diffHtml='<span class="chip">→ как в '+esc(lbl)+'</span>';
+    }
+  }
+  /* прогресс-бар */
+  function seg(cnt,cls){ if(!cnt) return ''; return '<span class="'+cls+'" style="flex-grow:'+cnt+'"></span>'; }
+  var bar='<div class="income-bar">'+seg(cur.cnt,'seg-done')+seg(cur.moved,'seg-moved')+seg(cur.cancel,'seg-cancel')+seg(cur.miss,'seg-miss')+'</div>';
+  /* цветные чипы */
+  var chips='<div class="income-chips">';
+  chips+='<span class="chip chip-plan">Планируется: '+cur.total+' '+plural(cur.total,'занятие','занятия','занятий')+' · '+esc(money(cur.planSum))+'</span>';
+  chips+='<span class="chip chip-done">Проведено: '+cur.cnt+'</span>';
+  if(cur.moved) chips+='<span class="chip chip-moved">Перенесено: '+cur.moved+'</span>';
+  if(cur.cancel) chips+='<span class="chip chip-cancel">Отменено: '+cur.cancel+'</span>';
+  if(cur.miss) chips+='<span class="chip chip-miss">Пропущено: '+cur.miss+'</span>';
+  chips+='</div>';
+  /* разбивка по ученикам (первое слово названия) */
+  var stu='';
+  var names=Object.keys(cur.students).sort(function(a,b){ return cur.students[b].sum-cur.students[a].sum; });
+  if(names.length){
+    var maxSum=cur.students[names[0]].sum;
+    stu='<div class="income-students"><h4>Ученики за месяц — проведено</h4>';
+    for(var ni=0;ni<names.length;ni++){
+      var s=cur.students[names[ni]];
+      var w=maxSum?Math.max(6,Math.round(s.sum/maxSum*100)):6;
+      stu+='<div class="stu-row"><span class="stu-name">'+esc(names[ni])+'</span>'+
+        '<span class="stu-bar"><i style="width:'+w+'%"></i></span>'+
+        '<span class="stu-val">'+s.cnt+' '+plural(s.cnt,'занятие','занятия','занятий')+' · '+esc(money(s.sum))+'</span></div>';
+    }
+    stu+='</div>';
+  }
+  bodyEl.innerHTML='<div class="income-top"><div class="income-value" id="incomeValue">'+esc(money(cur.sum))+'</div>'+diffHtml+'</div>'+
+    bar+chips+stu;
+  animateMoney(document.getElementById('incomeValue'), cur.sum);
 }
 
 /* ---- Upcoming ---- */
