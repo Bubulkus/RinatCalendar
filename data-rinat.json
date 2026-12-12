@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "savedAt": 1797085756791,
+  "savedAt": 1797085769269,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -513,12 +513,27 @@
     {
       "id": "sh1797085750087w292b",
       "text": "Хлеб",
-      "done": false
+      "done": true
     },
     {
       "id": "sh1797085753790ro8t9",
       "text": "Фарш",
-      "done": false
+      "done": true
+    },
+    {
+      "id": "sh1797085757836bfg11",
+      "text": "Грудка",
+      "done": true
+    },
+    {
+      "id": "sh1797085760612lxnph",
+      "text": "Фрукты",
+      "done": true
+    },
+    {
+      "id": "sh1797085763036fkby4",
+      "text": "К чаю",
+      "done": true
     }
   ],
   "settings": {
