@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "savedAt": 1797061823544,
+  "savedAt": 1797061849148,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -273,14 +273,9 @@
   ],
   "shopping": [
     {
-      "id": "sh1797007397718os6in",
-      "text": "Шампунь",
-      "done": false
-    },
-    {
       "id": "sh1797007401502gt5f3",
       "text": "Мусорные пакеты",
-      "done": false
+      "done": true
     },
     {
       "id": "sh1797061229919u78hp",
