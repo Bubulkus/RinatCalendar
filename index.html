@@ -184,11 +184,12 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
 .chip-diff-down{color:var(--del);border-color:var(--del)}
 .income-students{margin-top:14px}
 .income-students h4{font-size:14px;color:var(--muted);margin-bottom:8px;font-weight:600}
-.stu-row{display:flex;align-items:center;gap:10px;margin-bottom:6px}
-.stu-name{flex:0 0 110px;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.stu-bar{flex:1;height:8px;border-radius:5px;background:var(--bg);border:1px solid var(--border);overflow:hidden}
-.stu-bar i{display:block;height:100%;background:var(--accent);border-radius:5px}
-.stu-val{flex:0 0 auto;font-size:13px;color:var(--muted);white-space:nowrap}
+.stu-row{margin-bottom:8px}
+.stu-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.stu-name{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stu-val{font-size:13px;color:var(--muted);white-space:nowrap;flex-shrink:0}
+.stu-bar{height:8px;border-radius:5px;background:var(--bg);border:1px solid var(--border);overflow:hidden;margin-top:4px}
+.stu-bar div{height:100%;background:var(--accent);border-radius:5px;min-width:6px}
 .up-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
 .up-item{border:1px solid var(--border);border-radius:10px;padding:8px 12px;font-size:14px;cursor:pointer;background:var(--bg);color:var(--text)}
 .up-item:hover{border-color:var(--accent)}
@@ -1293,10 +1294,11 @@ function renderIncome(){
     stu='<div class="income-students"><h4>Ученики за месяц — проведено</h4>';
     for(var ni=0;ni<names.length;ni++){
       var s=cur.students[names[ni]];
-      var w=maxSum?Math.max(6,Math.round(s.sum/maxSum*100)):6;
-      stu+='<div class="stu-row"><span class="stu-name">'+esc(names[ni])+'</span>'+
-        '<span class="stu-bar"><i style="width:'+w+'%"></i></span>'+
-        '<span class="stu-val">'+s.cnt+' '+plural(s.cnt,'занятие','занятия','занятий')+' · '+esc(money(s.sum))+'</span></div>';
+      var w=maxSum?Math.max(4,Math.round(s.sum/maxSum*100)):4;
+      stu+='<div class="stu-row"><div class="stu-top">'+
+        '<span class="stu-name">'+esc(names[ni])+'</span>'+
+        '<span class="stu-val">'+s.cnt+' '+plural(s.cnt,'занятие','занятия','занятий')+' · '+esc(money(s.sum))+'</span>'+
+        '</div><div class="stu-bar"><div style="width:'+w+'%"></div></div></div>';
     }
     stu+='</div>';
   }
