@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "savedAt": 1797061891568,
+  "savedAt": 1797062525102,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -113,6 +113,20 @@
       "price": 1000,
       "done": {},
       "date": "2026-12-13",
+      "overrides": {},
+      "exdates": []
+    },
+    {
+      "id": "ev1797061888566jy5qy",
+      "title": "Сделать бронь на отель",
+      "category": "important",
+      "time": "",
+      "note": "",
+      "repeat": "none",
+      "byear": null,
+      "price": 1000,
+      "done": {},
+      "date": "2026-12-14",
       "overrides": {},
       "exdates": []
     },
@@ -269,20 +283,6 @@
       "date": "2026-12-23",
       "overrides": {},
       "exdates": []
-    },
-    {
-      "id": "ev1797061888566jy5qy",
-      "title": "Сделать бронь на отель",
-      "category": "important",
-      "time": "",
-      "note": "",
-      "repeat": "none",
-      "byear": null,
-      "price": 1000,
-      "done": {},
-      "date": "2026-12-14",
-      "overrides": {},
-      "exdates": []
     }
   ],
   "shopping": [
@@ -304,6 +304,11 @@
     {
       "id": "sh17970618205408qb0h",
       "text": "Пена монтажная маленький балончик",
+      "done": false
+    },
+    {
+      "id": "sh1797062522100iafcw",
+      "text": "Пакетики маленькие целофановые 2 пачки",
       "done": false
     }
   ],
