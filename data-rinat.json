@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "savedAt": 1797100096202,
+  "savedAt": 1797100558154,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -545,7 +545,8 @@
       "done": {},
       "date": "2026-12-14",
       "overrides": {},
-      "exdates": []
+      "exdates": [],
+      "status": {}
     },
     {
       "id": "ev1797099992680c25o4",
@@ -559,21 +560,8 @@
       "done": {},
       "date": "2026-12-14",
       "overrides": {},
-      "exdates": []
-    },
-    {
-      "id": "ev1797100093200riv71",
-      "title": "фыв",
-      "category": "income",
-      "time": "",
-      "note": "",
-      "repeat": "none",
-      "byear": null,
-      "price": 10000,
-      "done": {},
-      "date": "2026-12-11",
-      "overrides": {},
-      "exdates": []
+      "exdates": [],
+      "status": {}
     }
   ],
   "shopping": [
