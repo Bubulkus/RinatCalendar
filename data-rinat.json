@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "savedAt": 1797085565018,
+  "savedAt": 1797085568960,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -379,7 +379,10 @@
       "done": {},
       "date": "2026-12-01",
       "overrides": {},
-      "exdates": []
+      "exdates": [],
+      "status": {
+        "2026-12-01": "done"
+      }
     }
   ],
   "shopping": [
