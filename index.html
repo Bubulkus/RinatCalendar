@@ -138,6 +138,11 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
 @keyframes evIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 .ev-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .ev-check{width:20px;height:20px;accent-color:var(--accent);cursor:pointer;flex-shrink:0}
+.ev-status{width:28px;height:28px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:14px;cursor:pointer;flex-shrink:0;line-height:1}
+.ev-status:hover{border-color:var(--accent)}
+.ev-status.st-done{color:#16a34a;border-color:rgba(22,163,74,.5)}
+.ev-status.st-moved{color:#d97706;border-color:rgba(217,119,6,.5)}
+.ev-status.st-cancelled{color:var(--del);border-color:var(--del)}
 .ev-note{color:var(--muted);font-size:13px;margin-top:4px}
 .ev-meta{color:var(--muted);font-size:12px}
 .ev-price{color:var(--muted);font-size:12px;font-weight:600;white-space:nowrap}
@@ -415,6 +420,24 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
   </div>
 </div>
 
+<div class="modal-backdrop" id="statusBackdrop" style="z-index:110">
+  <div class="modal">
+    <h3>Статус занятия</h3>
+    <div class="hint" id="statusHint"></div>
+    <div class="radio-group">
+      <div><input type="radio" name="lstatus" id="stDone" value="done" checked><label for="stDone">✅ Проведено</label></div>
+      <div><input type="radio" name="lstatus" id="stMoved" value="moved"><label for="stMoved">🔁 Перенесено</label></div>
+      <div><input type="radio" name="lstatus" id="stCancel" value="cancelled"><label for="stCancel">❌ Отменено</label></div>
+      <div><input type="radio" name="lstatus" id="stClear" value="none"><label for="stClear">⬜ Снять отметку</label></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="statusCancel">Отмена</button>
+      <button class="btn-save" id="statusSave">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+
 <div class="modal-backdrop" id="profBackdrop" style="z-index:120">
   <div class="modal">
     <h3 id="profTitle">Кто пользуется календарём?</h3>
@@ -491,6 +514,9 @@ function cleanEvent(ev, idx){
   if(!ev.overrides||typeof ev.overrides!=='object'||Array.isArray(ev.overrides)) ev.overrides={};
   if(!Array.isArray(ev.exdates)) ev.exdates=[];
   if(!ev.done||typeof ev.done!=='object'||Array.isArray(ev.done)) ev.done={};
+  if(!ev.status||typeof ev.status!=='object'||Array.isArray(ev.status)) ev.status={};
+  for(var dk in ev.done){ if(ev.done[dk]&&!ev.status[dk]) ev.status[dk]='done'; }
+
   var p=parseInt(ev.price,10); ev.price=(isNaN(p)||p<0)?DEFAULT_PRICE:p;
   if(!ev.id) ev.id='ev'+Date.now()+idx;
   return ev;
@@ -856,22 +882,15 @@ function renderDayPanel(){
     card.style.animation='evIn .4s cubic-bezier(.2,.7,.3,1) both';
     card.style.animationDelay=(idx*40)+'ms';
     var isLesson=(ev.category==='lesson');
-    var isDone=isLesson && !!(ev._base.done && ev._base.done[selDate]);
-    if(isDone) card.classList.add('ev-done');
+    var st=isLesson ? (ev.status&&ev.status[selDate]) : null;
+    if(st) card.classList.add('ev-done');
     var top=document.createElement('div'); top.className='ev-top';
     if(isLesson){
-      var chk=document.createElement('input'); chk.type='checkbox'; chk.className='ev-check';
-      chk.checked=isDone; chk.title='Проведено';
-      chk.addEventListener('change', function(){
-        if(!ev._base.done) ev._base.done={};
-        if(chk.checked) ev._base.done[selDate]=true; else delete ev._base.done[selDate];
-        persist();
-        card.classList.toggle('ev-done', chk.checked);
-        card.classList.remove('ev-settle'); void card.offsetWidth;
-        card.classList.add('ev-settle');
-        renderIncome();
-      });
-      top.appendChild(chk);
+      var sb=document.createElement('button'); sb.className='ev-status'+(st==='done'?' st-done':st==='moved'?' st-moved':st==='cancelled'?' st-cancelled':'');
+      sb.textContent=st==='done'?'✅':st==='moved'?'🔁':st==='cancelled'?'❌':'⬜';
+      sb.title='Статус занятия';
+      sb.addEventListener('click', function(){ openStatus(ev, selDate); });
+      top.appendChild(sb);
     }
     var ic=document.createElement('span'); ic.textContent=c.icon; top.appendChild(ic);
     var t=document.createElement('div'); t.className='ev-title'; t.textContent=ev.title; top.appendChild(t);
@@ -1078,6 +1097,30 @@ document.getElementById('delConfirm').addEventListener('click', function(){
   persist(); delBackdrop.classList.remove('open'); renderAll();
 });
 
+/* ---- Lesson status modal ---- */
+var statusBackdrop=document.getElementById('statusBackdrop'), statusCtx=null;
+function openStatus(view, ds){
+  statusCtx={base:view._base, date:ds};
+  document.getElementById('statusHint').textContent='«'+(view.title||'Занятие')+'» — '+fmtRu(ds);
+  var cur=(view._base.status&&view._base.status[ds])||'none';
+  var radios=document.getElementsByName('lstatus');
+  for(var i=0;i<radios.length;i++) radios[i].checked=(radios[i].value===cur);
+  statusBackdrop.classList.add('open');
+}
+document.getElementById('statusCancel').addEventListener('click', function(){ statusBackdrop.classList.remove('open'); });
+statusBackdrop.addEventListener('click', function(e){ if(e.target===statusBackdrop) statusBackdrop.classList.remove('open'); });
+document.getElementById('statusSave').addEventListener('click', function(){
+  if(!statusCtx) return;
+  var base=statusCtx.base, ds=statusCtx.date;
+  var val='none';
+  var radios=document.getElementsByName('lstatus');
+  for(var i=0;i<radios.length;i++) if(radios[i].checked) val=radios[i].value;
+  if(!base.status) base.status={};
+  if(val==='none'){ delete base.status[ds]; } else { base.status[ds]=val; }
+  if(base.done) delete base.done[ds];
+  persist(); statusBackdrop.classList.remove('open'); renderAll();
+});
+
 /* ---- Income for month ---- */
 var lastIncomeShown=-1;
 function animateMoney(el, target){
@@ -1101,7 +1144,7 @@ function renderIncome(){
   titleEl.textContent='💰 Доход за '+MONTHS[viewMonth].toLowerCase()+' '+viewYear;
   var t=new Date();
   var tStr=fmt(t.getFullYear(),t.getMonth(),t.getDate());
-  var sum=0, cnt=0, miss=0, total=0, planSum=0, anyLesson=false;
+  var sum=0, cnt=0, miss=0, movedCnt=0, cancelCnt=0, total=0, planSum=0, anyLesson=false;
   var dim=new Date(viewYear,viewMonth+1,0).getDate();
   for(var d=1;d<=dim;d++){
     var ds=fmt(viewYear,viewMonth,d);
@@ -1113,12 +1156,11 @@ function renderIncome(){
       anyLesson=true;
       var lp=parseInt(ev.price,10); if(isNaN(lp)||lp<0) lp=DEFAULT_PRICE;
       total++; planSum+=lp;
-      if(ev.done&&ev.done[ds]){
-        var p=parseInt(ev.price,10); if(isNaN(p)||p<0) p=DEFAULT_PRICE;
-        sum+=p; cnt++;
-      } else if(isPast){
-        miss++;
-      }
+      var st=ev.status&&ev.status[ds];
+      if(st==='done'){ sum+=lp; cnt++; }
+      else if(st==='moved') movedCnt++;
+      else if(st==='cancelled') cancelCnt++;
+      else if(isPast) miss++;
     }
   }
   if(!anyLesson){
@@ -1129,6 +1171,8 @@ function renderIncome(){
   bodyEl.innerHTML='<div class="income-value" id="incomeValue">'+esc(money(sum))+'</div>'+
     '<div class="income-sub">Планируется: '+total+' '+plural(total,'занятие','занятия','занятий')+' на '+money(planSum)+'</div>'+
     '<div class="income-sub">Проведено: '+cnt+' '+plural(cnt,'занятие','занятия','занятий')+'</div>'+
+    '<div class="income-sub">Перенесено: '+movedCnt+' '+plural(movedCnt,'занятие','занятия','занятий')+'</div>'+
+    '<div class="income-sub">Отменено: '+cancelCnt+' '+plural(cancelCnt,'занятие','занятия','занятий')+'</div>'+
     '<div class="income-sub"'+(miss?' style="color:#dc2626"':'')+'>Пропущено: '+miss+' '+plural(miss,'занятие','занятия','занятий')+'</div>';
   animateMoney(document.getElementById('incomeValue'), sum);
 }
