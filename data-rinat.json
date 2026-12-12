@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "savedAt": 1797069056911,
+  "savedAt": 1797069072137,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -335,6 +335,6 @@
     "name": "Ринат",
     "gender": "male",
     "birthday": "1995-02-13",
-    "anniversary": "2016-12-21"
+    "anniversary": "2017-12-21"
   }
 }
