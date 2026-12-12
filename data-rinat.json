@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "savedAt": 1797095314895,
+  "savedAt": 1797095345774,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -502,6 +502,20 @@
       "status": {
         "2026-12-06": "done"
       }
+    },
+    {
+      "id": "ev1797095342769jdgbh",
+      "title": "Зарплата",
+      "category": "income",
+      "time": "",
+      "note": "",
+      "repeat": "none",
+      "byear": null,
+      "price": 50000,
+      "done": {},
+      "date": "2026-12-12",
+      "overrides": {},
+      "exdates": []
     }
   ],
   "shopping": [
