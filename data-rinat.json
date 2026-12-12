@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "savedAt": 1797098172944,
+  "savedAt": 1797098237755,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -507,6 +507,20 @@
       "id": "ev1797098169939xpdvq",
       "title": "Арпп",
       "category": "event",
+      "time": "",
+      "note": "",
+      "repeat": "none",
+      "byear": null,
+      "price": 1000,
+      "done": {},
+      "date": "2026-12-14",
+      "overrides": {},
+      "exdates": []
+    },
+    {
+      "id": "ev1797098234751z4b4k",
+      "title": "Рлр",
+      "category": "income",
       "time": "",
       "note": "",
       "repeat": "none",
