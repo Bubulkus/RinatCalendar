@@ -1,6 +1,6 @@
 {
   "version": 9,
-  "savedAt": 1797262321497,
+  "savedAt": 1797262375994,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -135,21 +135,6 @@
       "status": {
         "2026-12-13": "cancelled"
       }
-    },
-    {
-      "id": "ev1797061888566jy5qy",
-      "title": "Сделать бронь на отель",
-      "category": "important",
-      "time": "",
-      "note": "",
-      "repeat": "none",
-      "byear": null,
-      "price": 1000,
-      "done": {},
-      "date": "2026-12-14",
-      "overrides": {},
-      "exdates": [],
-      "status": {}
     },
     {
       "id": "ev1797005587460y8xij",
@@ -506,6 +491,20 @@
       "status": {
         "2026-12-06": "done"
       }
+    },
+    {
+      "id": "ev17972623699959gfxq",
+      "title": "Сделать бронь на отель",
+      "category": "important",
+      "time": "",
+      "note": "",
+      "repeat": "none",
+      "byear": null,
+      "price": 1000,
+      "done": {},
+      "date": "2026-12-15",
+      "overrides": {},
+      "exdates": []
     }
   ],
   "shopping": [
