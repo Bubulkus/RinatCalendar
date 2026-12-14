@@ -276,6 +276,9 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
 .stu-phones{font-size:12px;margin-top:2px;word-break:break-word}
 .stu-phones a{color:var(--accent);text-decoration:none}
 .stu-details-text{color:var(--muted);font-size:12px;word-break:break-word;margin-top:4px;white-space:pre-wrap}
+.stu-next{border:1px solid var(--accent);border-radius:12px;padding:12px 14px;margin-top:16px;background:var(--accent-soft)}
+.stu-next-head{font-size:15px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+[data-theme="dark"] .stu-next{border-color:rgba(91,141,239,.55)}
 
 
 	
@@ -432,27 +435,16 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
   <button class="shop-toggle" id="stuToggle"><span>🧑‍🎓 Ученики</span><span class="shop-chev closed" id="stuChev">▾</span></button>
   <div class="shop-body closed" id="stuBody">
    <div class="shop-inner">
-    <div class="stu-addrow">
-      <input id="stuChild" class="stu-f1" maxlength="60" placeholder="Имя ребёнка">
-      <input id="stuParent" class="stu-f1" maxlength="60" placeholder="Имя родителя">
-      <input id="stuPhoneC" class="stu-f2" maxlength="30" placeholder="Телефон ребёнка">
-      <input id="stuPhoneP" class="stu-f2" maxlength="30" placeholder="Телефон родителя">
-    </div>
-    <input id="stuDetails" class="stu-details" maxlength="300" placeholder="Детали: предмет, когда занимаются и т.д. (необязательно)">
-    <button class="shop-addbtn" id="stuAdd">＋ Добавить</button>
-    <div id="stuList" style="margin-top:12px"></div>
-    <button class="debt-ret-toggle" id="stuNextToggle" style="display:none">
-      <span class="shop-chev closed" id="stuNextChev">▾</span>
-      <span id="stuNextTitle">На следующий год</span>
-    </button>
-    <div class="debt-ret-body" id="stuNextBody">
-      <div class="debt-ret-inner">
-        <div id="stuNextList" style="padding-top:8px"></div>
-      </div>
+    <button class="shop-addbtn" id="stuAddOpen" style="margin-bottom:12px">＋ Добавить ученика</button>
+    <div id="stuList"></div>
+    <div class="stu-next" id="stuNextSection">
+      <div class="stu-next-head">📅 На следующий год</div>
+      <div id="stuNextList"></div>
     </div>
    </div>
   </div>
 </div>
+
 
 
 <div class="footer-bar">
@@ -569,6 +561,24 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
     <div class="modal-actions">
       <button class="btn-cancel" id="statusCancel">Отмена</button>
       <button class="btn-save" id="statusSave">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="stuModalBackdrop" style="z-index:115">
+  <div class="modal">
+    <h3 id="stuModalTitle">Новый ученик</h3>
+    <label>Имя ребёнка</label><input id="smChild" maxlength="60" placeholder="например, Амир">
+    <label>Имя родителя (необязательно)</label><input id="smParent" maxlength="60">
+    <label>Телефон ребёнка (необязательно)</label><input id="smPhoneC" maxlength="30" type="tel">
+    <label>Телефон родителя (необязательно)</label><input id="smPhoneP" maxlength="30" type="tel">
+    <label>Детали: предмет, когда занимаются и т.д. (необязательно)</label><textarea id="smDetails" maxlength="300"></textarea>
+    <div class="radio-group">
+      <div><input type="checkbox" id="smNext"><label for="smNext">Сразу перевести на следующий год</label></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="smCancel">Отмена</button>
+      <button class="btn-save" id="smSave">Добавить</button>
     </div>
   </div>
 </div>
@@ -1662,11 +1672,8 @@ document.getElementById('debtNote').addEventListener('keydown', function(e){ if(
 
 
 /* ---- Students ---- */
-var students=[], stuOpen=false, stuNextOpen=false, stuKey='myStudentsList';
-function cleanPhone(v){
-  var s=String(v||'').replace(/[^\d+()\-\s]/g,'').trim();
-  return s;
-}
+var students=[], stuOpen=false, stuKey='myStudentsList', stuEditId=null;
+function cleanPhone(v){ return String(v||'').replace(/[^\d+()\-\s]/g,'').trim(); }
 try{
   var strRaw=localStorage.getItem(stuKey);
   if(strRaw){
@@ -1676,12 +1683,12 @@ try{
         var sit2=sArr[sti];
         if(!sit2||typeof sit2!=='object') continue;
         sit2.child=String(sit2.child||'').trim();
-        if(!sit2.child) continue;
         sit2.parent=String(sit2.parent||'').trim();
         sit2.phoneC=cleanPhone(sit2.phoneC);
         sit2.phoneP=cleanPhone(sit2.phoneP);
         sit2.details=String(sit2.details||'');
         sit2.next=!!sit2.next;
+        if(!sit2.child&&!sit2.parent&&!sit2.phoneC&&!sit2.phoneP) continue;
         if(!sit2.id) sit2.id='st'+Date.now()+sti;
         students.push(sit2);
       }
@@ -1690,91 +1697,100 @@ try{
 }catch(e){}
 function persistStudents(){ try{ localStorage.setItem(stuKey, JSON.stringify(students)); }catch(e){} }
 var stuBody=document.getElementById('stuBody'), stuChev=document.getElementById('stuChev');
-var stuNextBody=document.getElementById('stuNextBody'), stuNextChev=document.getElementById('stuNextChev');
 document.getElementById('stuToggle').addEventListener('click', function(){
   stuOpen=!stuOpen;
   stuBody.classList.toggle('closed', !stuOpen);
   stuChev.classList.toggle('closed', !stuOpen);
 });
-document.getElementById('stuNextToggle').addEventListener('click', function(){
-  stuNextOpen=!stuNextOpen;
-  stuNextBody.classList.toggle('open', stuNextOpen);
-  stuNextChev.classList.toggle('closed', !stuNextOpen);
-});
-function stuRow(it, inNext){
+function stuRow(it){
   var row=document.createElement('div'); row.className='stu-item';
-  var chk=document.createElement('input'); chk.type='checkbox'; chk.className='debt-check'; chk.checked=inNext;
-  chk.title=inNext?'Вернуть в текущий год':'Перевести на следующий год';
-  chk.addEventListener('change', function(){
-    it.next=chk.checked;
-    persistStudents(); renderStudents();
-  });
   var main=document.createElement('div'); main.className='stu-main';
   var top=document.createElement('div'); top.className='stu-top';
-  var ch=document.createElement('span'); ch.className='stu-child'; ch.textContent=it.child;
-  var par=document.createElement('span'); par.className='stu-parent';
-  par.textContent=it.parent?('Родитель: '+it.parent):'';
+  var ch=document.createElement('span'); ch.className='stu-child'; ch.textContent=it.child||'Не известно';
+  var par=document.createElement('span'); par.className='stu-details-text'; par.style.marginTop='0';
+  par.textContent='Родитель: '+(it.parent||'Не известно');
   top.appendChild(ch); top.appendChild(par); main.appendChild(top);
   var ph=document.createElement('div'); ph.className='stu-phones';
-  var hasPh=false;
   if(it.phoneC){
     var a1=document.createElement('a'); a1.href='tel:'+it.phoneC.replace(/[^\d+]/g,''); a1.textContent='📱 '+it.phoneC;
-    ph.appendChild(a1); hasPh=true;
+    ph.appendChild(a1);
   }
   if(it.phoneP){
-    if(hasPh) ph.appendChild(document.createTextNode('  '));
+    if(ph.childNodes.length) ph.appendChild(document.createTextNode('\u00A0\u00A0'));
     var a2=document.createElement('a'); a2.href='tel:'+it.phoneP.replace(/[^\d+]/g,''); a2.textContent='☎️ '+it.phoneP;
     ph.appendChild(a2);
   }
-  if(hasPh) main.appendChild(ph);
+  if(ph.childNodes.length) main.appendChild(ph);
   if(it.details){ var dtl=document.createElement('div'); dtl.className='stu-details-text'; dtl.textContent=it.details; main.appendChild(dtl); }
+  var ed=document.createElement('button'); ed.className='shop-btn'; ed.textContent='✏️'; ed.title='Редактировать';
+  ed.addEventListener('click', function(){ openStuModal(it); });
   var del=document.createElement('button'); del.className='shop-btn shop-del'; del.textContent='✕'; del.title='Удалить';
   del.addEventListener('click', function(){
     var i=students.indexOf(it); if(i>=0){ students.splice(i,1); persistStudents(); renderStudents(); }
   });
-  row.appendChild(chk); row.appendChild(main); row.appendChild(del);
+  row.appendChild(main); row.appendChild(ed); row.appendChild(del);
   return row;
 }
 function renderStudents(){
   var listEl=document.getElementById('stuList');
   var nextListEl=document.getElementById('stuNextList');
-  var nextToggleEl=document.getElementById('stuNextToggle');
-  var nextTitleEl=document.getElementById('stuNextTitle');
   listEl.innerHTML=''; nextListEl.innerHTML='';
   var cur=students.filter(function(it){ return !it.next; });
   if(!cur.length){
-    var em=document.createElement('div'); em.className='empty'; em.textContent='Список пуст. Добавьте ученика: имя, родитель, телефоны.'; listEl.appendChild(em);
+    var em=document.createElement('div'); em.className='empty'; em.textContent='Пока никого нет. Нажмите «Добавить ученика».'; listEl.appendChild(em);
   }
-  cur.forEach(function(it){ listEl.appendChild(stuRow(it,false)); });
+  cur.forEach(function(it){ listEl.appendChild(stuRow(it)); });
   var nxt=students.filter(function(it){ return it.next; });
-  nextToggleEl.style.display = nxt.length ? 'flex' : 'none';
-  nextTitleEl.textContent='На следующий год ('+nxt.length+')';
-  nxt.forEach(function(it){ nextListEl.appendChild(stuRow(it,true)); });
+  if(!nxt.length){
+    var em2=document.createElement('div'); em2.className='empty'; em2.style.padding='0';
+    em2.textContent='Здесь будут те, кого переведёте на следующий год.';
+    nextListEl.appendChild(em2);
+  }
+  nxt.forEach(function(it){ nextListEl.appendChild(stuRow(it)); });
 }
-function addStudent(){
-  var childEl=document.getElementById('stuChild'), parEl=document.getElementById('stuParent');
-  var pcEl=document.getElementById('stuPhoneC'), ppEl=document.getElementById('stuPhoneP');
-  var dtlEl=document.getElementById('stuDetails');
-  var ch=childEl.value.trim();
+function openStuModal(it){
+  stuEditId = it ? it.id : null;
+  document.getElementById('stuModalTitle').textContent = it ? 'Редактирование ученика' : 'Новый ученик';
+  document.getElementById('smChild').value = it ? (it.child||'') : '';
+  document.getElementById('smParent').value = it ? (it.parent||'') : '';
+  document.getElementById('smPhoneC').value = it ? (it.phoneC||'') : '';
+  document.getElementById('smPhoneP').value = it ? (it.phoneP||'') : '';
+  document.getElementById('smDetails').value = it ? (it.details||'') : '';
+  document.getElementById('smNext').checked = it ? !!it.next : false;
+  document.getElementById('smSave').textContent = it ? 'Сохранить' : 'Добавить';
+  document.getElementById('stuModalBackdrop').classList.add('open');
+  setTimeout(function(){ document.getElementById('smChild').focus(); },50);
+}
+document.getElementById('stuAddOpen').addEventListener('click', function(){ openStuModal(null); });
+document.getElementById('smCancel').addEventListener('click', function(){ document.getElementById('stuModalBackdrop').classList.remove('open'); });
+setupBackdropClose(document.getElementById('stuModalBackdrop'));
+document.getElementById('smSave').addEventListener('click', function(){
+  var ch=document.getElementById('smChild').value.trim();
   if(!ch){ alert('Укажите имя ребёнка'); return; }
-  students.push({
-    id:'st'+Date.now()+Math.random().toString(36).slice(2,7),
+  var data={
     child:ch,
-    parent:parEl.value.trim(),
-    phoneC:cleanPhone(pcEl.value),
-    phoneP:cleanPhone(ppEl.value),
-    details:dtlEl.value.trim(),
-    next:false
-  });
-  childEl.value=''; parEl.value=''; pcEl.value=''; ppEl.value=''; dtlEl.value='';
+    parent:document.getElementById('smParent').value.trim(),
+    phoneC:cleanPhone(document.getElementById('smPhoneC').value),
+    phoneP:cleanPhone(document.getElementById('smPhoneP').value),
+    details:document.getElementById('smDetails').value.trim(),
+    next:document.getElementById('smNext').checked
+  };
+  if(stuEditId){
+    for(var i=0;i<students.length;i++){
+      if(students[i].id===stuEditId){
+        var it=students[i];
+        it.child=data.child; it.parent=data.parent; it.phoneC=data.phoneC;
+        it.phoneP=data.phoneP; it.details=data.details; it.next=data.next;
+        break;
+      }
+    }
+  } else {
+    data.id='st'+Date.now()+Math.random().toString(36).slice(2,7);
+    students.push(data);
+  }
   persistStudents(); renderStudents();
-}
-document.getElementById('stuAdd').addEventListener('click', addStudent);
-document.getElementById('stuChild').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); addStudent(); } });
-document.getElementById('stuParent').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); addStudent(); } });
-document.getElementById('stuPhoneC').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); addStudent(); } });
-document.getElementById('stuPhoneP').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); addStudent(); } });
-document.getElementById('stuDetails').addEventListener('keydown', function(e){ if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){ e.preventDefault(); addStudent(); } });
+  document.getElementById('stuModalBackdrop').classList.remove('open');
+});
 
 	
 /* ---- Backup ---- */
