@@ -1,6 +1,6 @@
 {
   "version": 9,
-  "savedAt": 1797268152340,
+  "savedAt": 1797268271600,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -564,7 +564,7 @@
     {
       "id": "sh1797268149325dtqbr",
       "text": "Спрей",
-      "done": false
+      "done": true
     }
   ],
   "debts": [
