@@ -1,6 +1,6 @@
 {
   "version": 9,
-  "savedAt": 1797262413613,
+  "savedAt": 1797265960503,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -504,7 +504,8 @@
       "done": {},
       "date": "2026-12-15",
       "overrides": {},
-      "exdates": []
+      "exdates": [],
+      "status": {}
     }
   ],
   "shopping": [
@@ -539,7 +540,17 @@
       "done": true
     }
   ],
-  "debts": [],
+  "debts": [
+    {
+      "id": "db1797265953861u0og3",
+      "who": "Дима",
+      "sum": 1100,
+      "note": "Интернет",
+      "date": "2026-12-14",
+      "done": false,
+      "doneDate": ""
+    }
+  ],
   "students": [
     {
       "id": "st17972615748008j8ky",
