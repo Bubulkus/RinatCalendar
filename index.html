@@ -1624,7 +1624,7 @@ document.getElementById('debtNote').addEventListener('keydown', function(e){ if(
 	
 /* ---- Backup ---- */
 document.getElementById('saveBackup').addEventListener('click', function(){
-  var data=JSON.stringify({version:6, events:events, shopping:shopItems, settings:settings}, null, 2);
+var data=JSON.stringify({version:8, events:events, shopping:shopItems, debts:debts, settings:settings}, null, 2);
   var blob=new Blob([data], {type:'application/json'});
   var a=document.createElement('a');
   var now=new Date();
@@ -1664,6 +1664,23 @@ document.getElementById('backupFile').addEventListener('change', function(e){
         }
         shopItems=sClean; persistShop();
       }
+		if(parsed && Array.isArray(parsed.debts)){
+        var dClean=[];
+        for(var dk2=0;dk2<parsed.debts.length;dk2++){
+          var dit2=parsed.debts[dk2];
+          if(!dit2||typeof dit2!=='object') continue;
+          if(!dit2.who) continue;
+          var ds2=parseInt(dit2.sum,10); dit2.sum=(isNaN(ds2)||ds2<0)?0:ds2;
+          dit2.note=String(dit2.note||'');
+          dit2.date=/^\d{4}-\d{2}-\d{2}$/.test(dit2.date)?dit2.date:'';
+          dit2.done=!!dit2.done;
+          dit2.doneDate=/^\d{4}-\d{2}-\d{2}$/.test(dit2.doneDate)?dit2.doneDate:'';
+          if(!dit2.id) dit2.id='db'+Date.now()+dk2;
+          dClean.push(dit2);
+        }
+        debts=dClean; persistDebts();
+      }
+
       if(parsed && parsed.settings && typeof parsed.settings==='object'){
         settings.name=String(parsed.settings.name||'').trim().slice(0,40);
         settings.gender=(parsed.settings.gender==='female'||parsed.settings.gender==='male')?parsed.settings.gender:'';
@@ -1671,7 +1688,7 @@ document.getElementById('backupFile').addEventListener('change', function(e){
         settings.anniversary=/^\d{4}-\d{2}-\d{2}$/.test(parsed.settings.anniversary)?parsed.settings.anniversary:'';
         persistSettings();
       }
-      persist(); renderAll();
+      persist(); renderAll(); renderDebts();
       alert('Загружено записей: '+cleaned.length);
     }catch(err){ showBanner('Не удалось загрузить копию: '+err.message); }
     document.getElementById('backupFile').value='';
@@ -1714,14 +1731,16 @@ var syncTimer=null,syncing=false,statusTimer=null;
 function setStatus(txt,cls){var el=document.getElementById('syncStatus');if(!el)return;el.textContent=txt;el.className='sync-status show'+(cls?' '+cls:'');clearTimeout(statusTimer);if(!cls)statusTimer=setTimeout(function(){el.className='sync-status';},5000);}
 async function ghGet(){var r=await fetch(ghApiUrl(),{headers:{'Authorization':'Bearer '+GH.token,'Accept':'application/vnd.github+json'}});if(r.status===404)return null;if(!r.ok)throw new Error('код '+r.status+(r.status===401?' — токен неверный':''));var j=await r.json();return JSON.parse(b64d(j.content));}
 async function ghPut(obj){var url=ghApiUrl();var headers={'Authorization':'Bearer '+GH.token,'Accept':'application/vnd.github+json'};var r=await fetch(url,{headers:headers});var sha=null;if(r.ok)sha=(await r.json()).sha;else if(r.status!==404)throw new Error('код '+r.status+(r.status===401?' — токен неверный':r.status===403?' — нет доступа':''));var w=await fetch(url,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},headers),body:JSON.stringify({message:'календарь: автосохранение',content:b64u(JSON.stringify(obj,null,2)),sha:sha,branch:GH.branch})});if(!w.ok)throw new Error('код '+w.status);}
-function snapshot(){return {version:7,savedAt:Date.now(),events:events,shopping:shopItems,settings:settings};}
-function adoptRemote(d){var evs=[],i;if(Array.isArray(d.events)){for(i=0;i<d.events.length;i++){var ev=d.events[i];if(!ev||typeof ev!=='object')continue;if(!ev.date||!/^\d{4}-\d{2}-\d{2}$/.test(ev.date))continue;evs.push(cleanEvent(ev,i));}}events=evs;_persist();if(Array.isArray(d.shopping)){var sc=[];for(i=0;i<d.shopping.length;i++){var sit=d.shopping[i];if(!sit||typeof sit!=='object')continue;sit.text=String(sit.text||'').trim();if(!sit.text)continue;sit.done=!!sit.done;if(!sit.id)sit.id='sh'+Date.now()+i;sc.push(sit);}shopItems=sc;_persistShop();}if(d.settings&&typeof d.settings==='object'){settings.name=String(d.settings.name||'').trim().slice(0,40);settings.gender=(d.settings.gender==='female'||d.settings.gender==='male')?d.settings.gender:'';settings.birthday=/^\d{4}-\d{2}-\d{2}$/.test(d.settings.birthday)?d.settings.birthday:'';settings.anniversary=/^\d{4}-\d{2}-\d{2}$/.test(d.settings.anniversary)?d.settings.anniversary:'';_persistSettings();}meta.savedAt=+d.savedAt||Date.now();saveMeta();renderAll();renderShop();}
+function snapshot(){return {version:8,savedAt:Date.now(),events:events,shopping:shopItems,debts:debts,settings:settings};}
+function adoptRemote(d){var evs=[],i;if(Array.isArray(d.events)){for(i=0;i<d.events.length;i++){var ev=d.events[i];if(!ev||typeof ev!=='object')continue;if(!ev.date||!/^\d{4}-\d{2}-\d{2}$/.test(ev.date))continue;evs.push(cleanEvent(ev,i));}}events=evs;_persist();if(Array.isArray(d.shopping)){var sc=[];for(i=0;i<d.shopping.length;i++){var sit=d.shopping[i];if(!sit||typeof sit!=='object')continue;sit.text=String(sit.text||'').trim();if(!sit.text)continue;sit.done=!!sit.done;if(!sit.id)sit.id='sh'+Date.now()+i;sc.push(sit);}shopItems=sc;_persistShop();}if(Array.isArray(d.debts)){var dc=[];for(i=0;i<d.debts.length;i++){var dt2=d.debts[i];if(!dt2||typeof dt2!=='object')continue;if(!dt2.who)continue;var ds3=parseInt(dt2.sum,10);dt2.sum=(isNaN(ds3)||ds3<0)?0:ds3;dt2.note=String(dt2.note||'');dt2.date=/^\d{4}-\d{2}-\d{2}$/.test(dt2.date)?dt2.date:'';dt2.done=!!dt2.done;dt2.doneDate=/^\d{4}-\d{2}-\d{2}$/.test(dt2.doneDate)?dt2.doneDate:'';if(!dt2.id)dt2.id='db'+Date.now()+i;dc.push(dt2);}debts=dc;_persistDebts();}
+if(d.settings&&typeof d.settings==='object'){settings.name=String(d.settings.name||'').trim().slice(0,40);settings.gender=(d.settings.gender==='female'||d.settings.gender==='male')?d.settings.gender:'';settings.birthday=/^\d{4}-\d{2}-\d{2}$/.test(d.settings.birthday)?d.settings.birthday:'';settings.anniversary=/^\d{4}-\d{2}-\d{2}$/.test(d.settings.anniversary)?d.settings.anniversary:'';_persistSettings();}meta.savedAt=+d.savedAt||Date.now();saveMeta();renderAll();renderShop();renderDebts();}
 async function doSync(){if(!ghReady()||!profile||syncing)return;syncing=true;setStatus('сохранение…');try{var snap=snapshot();snap.savedAt=Date.now();await ghPut(snap);meta.savedAt=snap.savedAt;saveMeta();setStatus('сохранено в GitHub ✓','ok');}catch(err){setStatus('не сохранено: '+((err&&err.message)||'ошибка'),'err');}syncing=false;}
 function scheduleSync(){if(!ghReady()||!profile)return;if(document.getElementById('profBackdrop').classList.contains('open'))return;setStatus('есть изменения…');clearTimeout(syncTimer);syncTimer=setTimeout(doSync,3000);}
-var _persist=persist,_persistShop=persistShop,_persistSettings=persistSettings;
+var _persist=persist,_persistShop=persistShop,_persistSettings=persistSettings,_persistDebts=persistDebts;
 persist=function(){_persist();meta.savedAt=Date.now();saveMeta();scheduleSync();};
 persistShop=function(){_persistShop();scheduleSync();};
 persistSettings=function(){_persistSettings();scheduleSync();};
+persistDebts=function(){_persistDebts();scheduleSync();};
 async function initSync(){if(!profile)return;if(!ghReady()){setStatus('синхронизация выключена: укажи токен в профиле');return;}
 setStatus('загрузка с GitHub…');try{var d=await ghGet();if(d&&d.savedAt&&d.savedAt>meta.savedAt){adoptRemote(d);setStatus('данные обновлены с GitHub ✓','ok');}else{if(d)meta.savedAt=Math.max(meta.savedAt,+d.savedAt||0);setStatus('синхронизировано ✓','ok');}}catch(err){setStatus('нет связи с GitHub','err');}}
 var profBackdrop=document.getElementById('profBackdrop'),profIsSwitch=false;
@@ -1747,7 +1766,7 @@ document.getElementById('profSave').addEventListener('click',async function(){
   var d=await ghGet();
   if(d){adoptRemote(d);setStatus('данные профиля загружены ✓','ok');}
   else if(firstRun){await doSync();}
-  else{events=[];shopItems=[];settings={name:nm,gender:'',birthday:'',anniversary:''};_persist();_persistShop();_persistSettings();meta.savedAt=0;saveMeta();renderAll();renderShop();await doSync();}
+   else{events=[];shopItems=[];debts=[];settings={name:nm,gender:'',birthday:'',anniversary:''};_persist();_persistShop();_persistDebts();_persistSettings();meta.savedAt=0;saveMeta();renderAll();renderShop();renderDebts();await doSync();}
  }catch(err){setStatus('нет связи с GitHub','err');}
 });
 document.getElementById('openProfile').addEventListener('click',function(){openProfileSetup(true);});
