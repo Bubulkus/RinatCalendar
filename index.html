@@ -395,7 +395,7 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
   <div class="shop-body" id="debtBody">
    <div class="shop-inner">
     <div class="debt-addrow">
-      <input id="debtWho" class="debt-who" maxlength="60" placeholder="Кто должен?">
+      <input id="debtWho" class="debt-who" maxlength="60" placeholder="Кому должны?">
       <input id="debtSum" class="debt-sum" type="number" min="0" placeholder="Сумма, ₽">
       <input id="debtNote" class="debt-note" maxlength="200" placeholder="Описание (необязательно)">
       <button class="shop-addbtn" id="debtAdd">＋ Добавить</button>
@@ -1609,7 +1609,7 @@ function renderDebts(){
 function addDebt(){
   var who=document.getElementById('debtWho'), sumEl=document.getElementById('debtSum'), note=document.getElementById('debtNote');
   var w=who.value.trim(); var s=parseInt(sumEl.value,10);
-  if(!w){ alert('Укажите, кто должен'); return; }
+  if(!w){ alert('Укажите, кому должны'); return; }
   if(isNaN(s)||s<0) s=0;
   var t=new Date();
   debts.push({id:'db'+Date.now()+Math.random().toString(36).slice(2,7), who:w, sum:s, note:note.value.trim(), date:fmt(t.getFullYear(),t.getMonth(),t.getDate()), done:false, doneDate:''});
