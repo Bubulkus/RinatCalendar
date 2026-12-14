@@ -246,7 +246,26 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
 .shop-btn:hover{background:var(--accent-soft)}
 .shop-btn.shop-del{color:var(--del)}
 .shop-edit-input{flex:1;min-width:0;border:1px solid var(--accent);border-radius:8px;padding:6px 8px;background:var(--card);color:var(--text);font-size:14px}
+.debt-addrow{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.debt-addrow input{border:1px solid var(--border);border-radius:10px;padding:9px 12px;background:var(--bg);color:var(--text);font-size:14px;min-width:0}
+.debt-addrow .debt-who{flex:2;min-width:120px}
+.debt-addrow .debt-sum{flex:1;min-width:100px}
+.debt-addrow .debt-note{flex:3;min-width:150px}
+.debt-item{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin-bottom:8px;background:var(--bg)}
+.debt-item.done .debt-name,.debt-item.done .debt-sum{text-decoration:line-through;color:var(--muted)}
+.debt-main{flex:1;min-width:0}
+.debt-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.debt-name{font-size:14px;font-weight:600;word-break:break-word}
+.debt-sum{color:#d97706;font-weight:700;white-space:nowrap;flex-shrink:0}
+.debt-note{color:var(--muted);font-size:12px;word-break:break-word;margin-top:2px}
+.debt-total{font-size:13px;font-weight:600;color:var(--muted);margin-top:8px}
+.debt-ret-toggle{width:100%;display:flex;align-items:center;gap:8px;background:none;border:none;color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;padding:8px 0 4px;text-align:left}
+.debt-ret-body{display:grid;grid-template-rows:0fr;overflow:hidden;transition:grid-template-rows .3s ease}
+.debt-ret-body.open{grid-template-rows:1fr}
+.debt-ret-inner{min-height:0;overflow:hidden}
+.debt-check{width:20px;height:20px;accent-color:var(--accent);cursor:pointer;flex-shrink:0;margin-top:2px}
 
+	
 .footer-bar{max-width:1200px;margin:6px auto 30px;padding:0 16px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
 .footer-love{max-width:1200px;margin:-18px auto 34px;padding:0 16px;text-align:center;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:30px;color:var(--text);opacity:.8;letter-spacing:.4px}
 .footer-bar button{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:10px;padding:9px 18px;font-size:14px;cursor:pointer}
@@ -370,6 +389,32 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
   </div>
 </div>
 </div>
+
+<div class="shopping card" id="debtCard">
+  <button class="shop-toggle" id="debtToggle"><span>🤝 Список долгов</span><span class="shop-chev" id="debtChev">▾</span></button>
+  <div class="shop-body" id="debtBody">
+   <div class="shop-inner">
+    <div class="debt-addrow">
+      <input id="debtWho" class="debt-who" maxlength="60" placeholder="Кто должен?">
+      <input id="debtSum" class="debt-sum" type="number" min="0" placeholder="Сумма, ₽">
+      <input id="debtNote" class="debt-note" maxlength="200" placeholder="Описание (необязательно)">
+      <button class="shop-addbtn" id="debtAdd">＋ Добавить</button>
+    </div>
+    <div id="debtList"></div>
+    <div class="debt-total" id="debtTotal"></div>
+    <button class="debt-ret-toggle" id="debtRetToggle" style="display:none">
+      <span class="shop-chev closed" id="debtRetChev">▾</span>
+      <span id="debtRetTitle">Возвращённые</span>
+    </button>
+    <div class="debt-ret-body" id="debtRetBody">
+      <div class="debt-ret-inner">
+        <div id="debtRetList" style="padding-top:8px"></div>
+      </div>
+    </div>
+   </div>
+  </div>
+</div>
+	
 
 <div class="footer-bar">
   <button id="saveBackup">⬇ Сохранить копию</button>
@@ -1478,6 +1523,105 @@ function addShopItem(){
 document.getElementById('shopAdd').addEventListener('click', addShopItem);
 document.getElementById('shopInput').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); addShopItem(); } });
 
+/* ---- Debts ---- */
+var debts=[], debtOpen=true, retOpen=false, debtKey='myDebtsList';
+try{
+  var draw=localStorage.getItem(debtKey);
+  if(draw){
+    var darr=JSON.parse(draw);
+    if(Array.isArray(darr)){
+      for(var di=0;di<darr.length;di++){
+        var dit=darr[di];
+        if(!dit||typeof dit!=='object') continue;
+        if(!dit.who) continue;
+        var ds0=parseInt(dit.sum,10); dit.sum=(isNaN(ds0)||ds0<0)?0:ds0;
+        dit.note=String(dit.note||'');
+        dit.date=/^\d{4}-\d{2}-\d{2}$/.test(dit.date)?dit.date:'';
+        dit.done=!!dit.done;
+        dit.doneDate=/^\d{4}-\d{2}-\d{2}$/.test(dit.doneDate)?dit.doneDate:'';
+        if(!dit.id) dit.id='db'+Date.now()+di;
+        debts.push(dit);
+      }
+    }
+  }
+}catch(e){}
+function persistDebts(){ try{ localStorage.setItem(debtKey, JSON.stringify(debts)); }catch(e){} }
+var debtBody=document.getElementById('debtBody'), debtChev=document.getElementById('debtChev');
+var debtRetBody=document.getElementById('debtRetBody'), debtRetChev=document.getElementById('debtRetChev');
+document.getElementById('debtToggle').addEventListener('click', function(){
+  debtOpen=!debtOpen;
+  debtBody.classList.toggle('closed', !debtOpen);
+  debtChev.classList.toggle('closed', !debtOpen);
+});
+document.getElementById('debtRetToggle').addEventListener('click', function(){
+  retOpen=!retOpen;
+  debtRetBody.classList.toggle('open', retOpen);
+  debtRetChev.classList.toggle('closed', !retOpen);
+});
+function debtRow(it, ret){
+  var row=document.createElement('div'); row.className='debt-item'+(it.done?' done':'');
+  var chk=document.createElement('input'); chk.type='checkbox'; chk.className='debt-check'; chk.checked=it.done;
+  chk.title=ret?'Вернуть в активные':'Долг вернули';
+  chk.addEventListener('change', function(){
+    var t=new Date();
+    if(chk.checked){ it.done=true; it.doneDate=fmt(t.getFullYear(),t.getMonth(),t.getDate()); }
+    else { it.done=false; it.doneDate=''; }
+    persistDebts(); renderDebts();
+  });
+  var main=document.createElement('div'); main.className='debt-main';
+  var top=document.createElement('div'); top.className='debt-top';
+  var nm=document.createElement('span'); nm.className='debt-name'; nm.textContent=it.who;
+  var sm=document.createElement('span'); sm.className='debt-sum'; sm.textContent=money(it.sum);
+  top.appendChild(nm); top.appendChild(sm); main.appendChild(top);
+  if(it.note){ var nt=document.createElement('div'); nt.className='debt-note'; nt.textContent=it.note; main.appendChild(nt); }
+  var sub=document.createElement('div'); sub.className='debt-note';
+  var txt='';
+  if(it.date) txt='взят '+fmtRu(it.date);
+  if(it.done&&it.doneDate) txt+=(txt?' · ':'')+'вернут '+fmtRu(it.doneDate);
+  if(txt) sub.textContent=txt; main.appendChild(sub);
+  var del=document.createElement('button'); del.className='shop-btn shop-del'; del.textContent='✕'; del.title='Удалить';
+  del.addEventListener('click', function(){
+    var i=debts.indexOf(it); if(i>=0){ debts.splice(i,1); persistDebts(); renderDebts(); }
+  });
+  row.appendChild(chk); row.appendChild(main); row.appendChild(del);
+  return row;
+}
+function renderDebts(){
+  var listEl=document.getElementById('debtList');
+  var totEl=document.getElementById('debtTotal');
+  var retListEl=document.getElementById('debtRetList');
+  var retToggleEl=document.getElementById('debtRetToggle');
+  var retTitleEl=document.getElementById('debtRetTitle');
+  listEl.innerHTML=''; retListEl.innerHTML='';
+  var rest=0;
+  debts.forEach(function(it){ if(!it.done) rest+=it.sum; });
+  totEl.textContent = rest>0 ? ('Осталось вернуть: '+money(rest)) : '';
+  var active=debts.filter(function(it){ return !it.done; });
+  if(!active.length){
+    var em=document.createElement('div'); em.className='empty'; em.textContent='Активных долгов нет.'; listEl.appendChild(em);
+  }
+  active.forEach(function(it){ listEl.appendChild(debtRow(it,false)); });
+  var returned=debts.filter(function(it){ return it.done; });
+  retToggleEl.style.display = returned.length ? 'flex' : 'none';
+  retTitleEl.textContent='Возвращённые ('+returned.length+')';
+  returned.forEach(function(it){ retListEl.appendChild(debtRow(it,true)); });
+}
+function addDebt(){
+  var who=document.getElementById('debtWho'), sumEl=document.getElementById('debtSum'), note=document.getElementById('debtNote');
+  var w=who.value.trim(); var s=parseInt(sumEl.value,10);
+  if(!w){ alert('Укажите, кто должен'); return; }
+  if(isNaN(s)||s<0) s=0;
+  var t=new Date();
+  debts.push({id:'db'+Date.now()+Math.random().toString(36).slice(2,7), who:w, sum:s, note:note.value.trim(), date:fmt(t.getFullYear(),t.getMonth(),t.getDate()), done:false, doneDate:''});
+  who.value=''; sumEl.value=''; note.value='';
+  persistDebts(); renderDebts();
+}
+document.getElementById('debtAdd').addEventListener('click', addDebt);
+document.getElementById('debtWho').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); addDebt(); } });
+document.getElementById('debtSum').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); addDebt(); } });
+document.getElementById('debtNote').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); addDebt(); } });
+
+	
 /* ---- Backup ---- */
 document.getElementById('saveBackup').addEventListener('click', function(){
   var data=JSON.stringify({version:6, events:events, shopping:shopItems, settings:settings}, null, 2);
@@ -1549,6 +1693,7 @@ function renderAll(){ renderHeader(); renderCalendar(); renderDayPanel(); render
   selDate=fmt(viewYear,viewMonth,t.getDate());
   renderAll();
   renderShop();
+	renderDebts();
 })();
 
 /* ---- Профиль и синхронизация с GitHub ---- */
