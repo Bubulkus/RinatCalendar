@@ -1,6 +1,6 @@
 {
   "version": 9,
-  "savedAt": 1797261823535,
+  "savedAt": 1797261849442,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -549,7 +549,7 @@
       "phoneC": "",
       "phoneP": "89171857608",
       "details": "Инф 11 ЕГЭ",
-      "next": true
+      "next": false
     },
     {
       "id": "st1797261820533ihtq4",
