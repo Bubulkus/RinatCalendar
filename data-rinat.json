@@ -1,6 +1,6 @@
 {
   "version": 8,
-  "savedAt": 1797246768236,
+  "savedAt": 1797246772273,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -545,8 +545,8 @@
       "sum": 500,
       "note": "вот так вот",
       "date": "2026-12-14",
-      "done": false,
-      "doneDate": ""
+      "done": true,
+      "doneDate": "2026-12-14"
     }
   ],
   "settings": {
