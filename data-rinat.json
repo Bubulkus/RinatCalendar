@@ -1,6 +1,6 @@
 {
   "version": 9,
-  "savedAt": 1797262315847,
+  "savedAt": 1797262321497,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -550,15 +550,6 @@
       "phoneP": "89171857608",
       "details": "Информатика 11 класс ЕГЭ",
       "next": true
-    },
-    {
-      "id": "st1797261820533ihtq4",
-      "child": "цйу",
-      "parent": "фыв",
-      "phoneC": "123",
-      "phoneP": "456",
-      "details": "йцу йк йц уйц кйк йу ц",
-      "next": false
     }
   ],
   "settings": {
