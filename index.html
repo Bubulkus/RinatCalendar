@@ -1248,7 +1248,7 @@ function openEdit(view, ds){
   syncPriceField(document.getElementById('eCategory'), document.getElementById('ePriceWrap'), document.getElementById('ePriceLabel'));
   var g=document.getElementById('scopeGroup');
   g.style.display=(view.repeat&&view.repeat!=='none')?'block':'none';
-  document.getElementById('scopeAll').checked=true;
+  document.getElementById('scopeOne').checked=true;
   editBackdrop.classList.add('open');
 }
 document.getElementById('editCancel').addEventListener('click', function(){ editBackdrop.classList.remove('open'); });
@@ -1274,6 +1274,7 @@ document.getElementById('editSave').addEventListener('click', function(){
   } else {
     base.title=data.title; base.category=data.category; base.time=data.time; base.note=data.note; base.repeat=rep; base.byear=data.byear; base.price=data.price;
     if(rep==='none'){ base.exdates=[]; }
+    delete base.overrides[ds];
   }
   persist(); editBackdrop.classList.remove('open'); renderAll();
 });
