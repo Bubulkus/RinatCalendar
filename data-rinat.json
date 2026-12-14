@@ -1,6 +1,6 @@
 {
-  "version": 8,
-  "savedAt": 1797257450482,
+  "version": 9,
+  "savedAt": 1797261577804,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -541,6 +541,17 @@
     }
   ],
   "debts": [],
+  "students": [
+    {
+      "id": "st17972615748008j8ky",
+      "child": "Веремеева Екатерина",
+      "parent": "Наталья",
+      "phoneC": "",
+      "phoneP": "89171857608",
+      "details": "Инф 11 ЕГЭ",
+      "next": false
+    }
+  ],
   "settings": {
     "name": "Ринат",
     "gender": "male",
