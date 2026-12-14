@@ -1,6 +1,6 @@
 {
   "version": 8,
-  "savedAt": 1797246772273,
+  "savedAt": 1797246777118,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -538,17 +538,7 @@
       "done": true
     }
   ],
-  "debts": [
-    {
-      "id": "db1797246765235s81cx",
-      "who": "у кого то взял",
-      "sum": 500,
-      "note": "вот так вот",
-      "date": "2026-12-14",
-      "done": true,
-      "doneDate": "2026-12-14"
-    }
-  ],
+  "debts": [],
   "settings": {
     "name": "Ринат",
     "gender": "male",
