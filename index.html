@@ -264,6 +264,19 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
 .debt-ret-body.open{grid-template-rows:1fr}
 .debt-ret-inner{min-height:0;overflow:hidden}
 .debt-check{width:20px;height:20px;accent-color:var(--accent);cursor:pointer;flex-shrink:0;margin-top:2px}
+.stu-addrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.stu-addrow input{border:1px solid var(--border);border-radius:10px;padding:9px 12px;background:var(--bg);color:var(--text);font-size:14px;min-width:0}
+.stu-addrow .stu-f1{flex:2;min-width:130px}
+.stu-addrow .stu-f2{flex:2;min-width:130px}
+.stu-details{width:100%;border:1px solid var(--border);border-radius:10px;padding:9px 12px;background:var(--bg);color:var(--text);font-size:14px;margin-bottom:8px}
+.stu-item{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin-bottom:8px;background:var(--bg)}
+.stu-main{flex:1;min-width:0}
+.stu-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.stu-child{font-size:14px;font-weight:600;word-break:break-word}
+.stu-phones{font-size:12px;margin-top:2px;word-break:break-word}
+.stu-phones a{color:var(--accent);text-decoration:none}
+.stu-details-text{color:var(--muted);font-size:12px;word-break:break-word;margin-top:4px;white-space:pre-wrap}
+
 
 	
 .footer-bar{max-width:1200px;margin:6px auto 30px;padding:0 16px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
@@ -415,6 +428,32 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
   </div>
 </div>
 	
+<div class="shopping card" id="stuCard">
+  <button class="shop-toggle" id="stuToggle"><span>🧑‍🎓 Ученики</span><span class="shop-chev closed" id="stuChev">▾</span></button>
+  <div class="shop-body closed" id="stuBody">
+   <div class="shop-inner">
+    <div class="stu-addrow">
+      <input id="stuChild" class="stu-f1" maxlength="60" placeholder="Имя ребёнка">
+      <input id="stuParent" class="stu-f1" maxlength="60" placeholder="Имя родителя">
+      <input id="stuPhoneC" class="stu-f2" maxlength="30" placeholder="Телефон ребёнка">
+      <input id="stuPhoneP" class="stu-f2" maxlength="30" placeholder="Телефон родителя">
+    </div>
+    <input id="stuDetails" class="stu-details" maxlength="300" placeholder="Детали: предмет, когда занимаются и т.д. (необязательно)">
+    <button class="shop-addbtn" id="stuAdd">＋ Добавить</button>
+    <div id="stuList" style="margin-top:12px"></div>
+    <button class="debt-ret-toggle" id="stuNextToggle" style="display:none">
+      <span class="shop-chev closed" id="stuNextChev">▾</span>
+      <span id="stuNextTitle">На следующий год</span>
+    </button>
+    <div class="debt-ret-body" id="stuNextBody">
+      <div class="debt-ret-inner">
+        <div id="stuNextList" style="padding-top:8px"></div>
+      </div>
+    </div>
+   </div>
+  </div>
+</div>
+
 
 <div class="footer-bar">
   <button id="saveBackup">⬇ Сохранить копию</button>
@@ -1621,10 +1660,126 @@ document.getElementById('debtWho').addEventListener('keydown', function(e){ if(e
 document.getElementById('debtSum').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); addDebt(); } });
 document.getElementById('debtNote').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); addDebt(); } });
 
+
+/* ---- Students ---- */
+var students=[], stuOpen=false, stuNextOpen=false, stuKey='myStudentsList';
+function cleanPhone(v){
+  var s=String(v||'').replace(/[^\d+()\-\s]/g,'').trim();
+  return s;
+}
+try{
+  var strRaw=localStorage.getItem(stuKey);
+  if(strRaw){
+    var sArr=JSON.parse(strRaw);
+    if(Array.isArray(sArr)){
+      for(var sti=0;sti<sArr.length;sti++){
+        var sit2=sArr[sti];
+        if(!sit2||typeof sit2!=='object') continue;
+        sit2.child=String(sit2.child||'').trim();
+        if(!sit2.child) continue;
+        sit2.parent=String(sit2.parent||'').trim();
+        sit2.phoneC=cleanPhone(sit2.phoneC);
+        sit2.phoneP=cleanPhone(sit2.phoneP);
+        sit2.details=String(sit2.details||'');
+        sit2.next=!!sit2.next;
+        if(!sit2.id) sit2.id='st'+Date.now()+sti;
+        students.push(sit2);
+      }
+    }
+  }
+}catch(e){}
+function persistStudents(){ try{ localStorage.setItem(stuKey, JSON.stringify(students)); }catch(e){} }
+var stuBody=document.getElementById('stuBody'), stuChev=document.getElementById('stuChev');
+var stuNextBody=document.getElementById('stuNextBody'), stuNextChev=document.getElementById('stuNextChev');
+document.getElementById('stuToggle').addEventListener('click', function(){
+  stuOpen=!stuOpen;
+  stuBody.classList.toggle('closed', !stuOpen);
+  stuChev.classList.toggle('closed', !stuOpen);
+});
+document.getElementById('stuNextToggle').addEventListener('click', function(){
+  stuNextOpen=!stuNextOpen;
+  stuNextBody.classList.toggle('open', stuNextOpen);
+  stuNextChev.classList.toggle('closed', !stuNextOpen);
+});
+function stuRow(it, inNext){
+  var row=document.createElement('div'); row.className='stu-item';
+  var chk=document.createElement('input'); chk.type='checkbox'; chk.className='debt-check'; chk.checked=inNext;
+  chk.title=inNext?'Вернуть в текущий год':'Перевести на следующий год';
+  chk.addEventListener('change', function(){
+    it.next=chk.checked;
+    persistStudents(); renderStudents();
+  });
+  var main=document.createElement('div'); main.className='stu-main';
+  var top=document.createElement('div'); top.className='stu-top';
+  var ch=document.createElement('span'); ch.className='stu-child'; ch.textContent=it.child;
+  var par=document.createElement('span'); par.className='stu-parent';
+  par.textContent=it.parent?('Родитель: '+it.parent):'';
+  top.appendChild(ch); top.appendChild(par); main.appendChild(top);
+  var ph=document.createElement('div'); ph.className='stu-phones';
+  var hasPh=false;
+  if(it.phoneC){
+    var a1=document.createElement('a'); a1.href='tel:'+it.phoneC.replace(/[^\d+]/g,''); a1.textContent='📱 '+it.phoneC;
+    ph.appendChild(a1); hasPh=true;
+  }
+  if(it.phoneP){
+    if(hasPh) ph.appendChild(document.createTextNode('  '));
+    var a2=document.createElement('a'); a2.href='tel:'+it.phoneP.replace(/[^\d+]/g,''); a2.textContent='☎️ '+it.phoneP;
+    ph.appendChild(a2);
+  }
+  if(hasPh) main.appendChild(ph);
+  if(it.details){ var dtl=document.createElement('div'); dtl.className='stu-details-text'; dtl.textContent=it.details; main.appendChild(dtl); }
+  var del=document.createElement('button'); del.className='shop-btn shop-del'; del.textContent='✕'; del.title='Удалить';
+  del.addEventListener('click', function(){
+    var i=students.indexOf(it); if(i>=0){ students.splice(i,1); persistStudents(); renderStudents(); }
+  });
+  row.appendChild(chk); row.appendChild(main); row.appendChild(del);
+  return row;
+}
+function renderStudents(){
+  var listEl=document.getElementById('stuList');
+  var nextListEl=document.getElementById('stuNextList');
+  var nextToggleEl=document.getElementById('stuNextToggle');
+  var nextTitleEl=document.getElementById('stuNextTitle');
+  listEl.innerHTML=''; nextListEl.innerHTML='';
+  var cur=students.filter(function(it){ return !it.next; });
+  if(!cur.length){
+    var em=document.createElement('div'); em.className='empty'; em.textContent='Список пуст. Добавьте ученика: имя, родитель, телефоны.'; listEl.appendChild(em);
+  }
+  cur.forEach(function(it){ listEl.appendChild(stuRow(it,false)); });
+  var nxt=students.filter(function(it){ return it.next; });
+  nextToggleEl.style.display = nxt.length ? 'flex' : 'none';
+  nextTitleEl.textContent='На следующий год ('+nxt.length+')';
+  nxt.forEach(function(it){ nextListEl.appendChild(stuRow(it,true)); });
+}
+function addStudent(){
+  var childEl=document.getElementById('stuChild'), parEl=document.getElementById('stuParent');
+  var pcEl=document.getElementById('stuPhoneC'), ppEl=document.getElementById('stuPhoneP');
+  var dtlEl=document.getElementById('stuDetails');
+  var ch=childEl.value.trim();
+  if(!ch){ alert('Укажите имя ребёнка'); return; }
+  students.push({
+    id:'st'+Date.now()+Math.random().toString(36).slice(2,7),
+    child:ch,
+    parent:parEl.value.trim(),
+    phoneC:cleanPhone(pcEl.value),
+    phoneP:cleanPhone(ppEl.value),
+    details:dtlEl.value.trim(),
+    next:false
+  });
+  childEl.value=''; parEl.value=''; pcEl.value=''; ppEl.value=''; dtlEl.value='';
+  persistStudents(); renderStudents();
+}
+document.getElementById('stuAdd').addEventListener('click', addStudent);
+document.getElementById('stuChild').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); addStudent(); } });
+document.getElementById('stuParent').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); addStudent(); } });
+document.getElementById('stuPhoneC').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); addStudent(); } });
+document.getElementById('stuPhoneP').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); addStudent(); } });
+document.getElementById('stuDetails').addEventListener('keydown', function(e){ if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){ e.preventDefault(); addStudent(); } });
+
 	
 /* ---- Backup ---- */
 document.getElementById('saveBackup').addEventListener('click', function(){
-var data=JSON.stringify({version:8, events:events, shopping:shopItems, debts:debts, settings:settings}, null, 2);
+var data=JSON.stringify({version:9, events:events, shopping:shopItems, debts:debts, students:students, settings:settings}, null, 2);
   var blob=new Blob([data], {type:'application/json'});
   var a=document.createElement('a');
   var now=new Date();
@@ -1680,6 +1835,25 @@ document.getElementById('backupFile').addEventListener('change', function(e){
         }
         debts=dClean; persistDebts();
       }
+	  
+	  if(parsed && Array.isArray(parsed.students)){
+        var sClean2=[];
+        for(var sk2=0;sk2<parsed.students.length;sk2++){
+          var sit3=parsed.students[sk2];
+          if(!sit3||typeof sit3!=='object') continue;
+          sit3.child=String(sit3.child||'').trim();
+          if(!sit3.child) continue;
+          sit3.parent=String(sit3.parent||'').trim();
+          sit3.phoneC=cleanPhone(sit3.phoneC);
+          sit3.phoneP=cleanPhone(sit3.phoneP);
+          sit3.details=String(sit3.details||'');
+          sit3.next=!!sit3.next;
+          if(!sit3.id) sit3.id='st'+Date.now()+sk2;
+          sClean2.push(sit3);
+        }
+        students=sClean2; persistStudents();
+      }
+
 
       if(parsed && parsed.settings && typeof parsed.settings==='object'){
         settings.name=String(parsed.settings.name||'').trim().slice(0,40);
@@ -1688,7 +1862,7 @@ document.getElementById('backupFile').addEventListener('change', function(e){
         settings.anniversary=/^\d{4}-\d{2}-\d{2}$/.test(parsed.settings.anniversary)?parsed.settings.anniversary:'';
         persistSettings();
       }
-      persist(); renderAll(); renderDebts();
+      persist(); renderAll(); renderDebts(); renderStudents();
       alert('Загружено записей: '+cleaned.length);
     }catch(err){ showBanner('Не удалось загрузить копию: '+err.message); }
     document.getElementById('backupFile').value='';
@@ -1710,8 +1884,10 @@ function renderAll(){ renderHeader(); renderCalendar(); renderDayPanel(); render
   selDate=fmt(viewYear,viewMonth,t.getDate());
   renderAll();
   renderShop();
-	renderDebts();
+  renderDebts();
+  renderStudents();
 })();
+
 
 /* ---- Профиль и синхронизация с GitHub ---- */
 var GH={owner:'Bubulkus',repo:'RinatCalendar',branch:'main',token:''};
@@ -1731,16 +1907,18 @@ var syncTimer=null,syncing=false,statusTimer=null;
 function setStatus(txt,cls){var el=document.getElementById('syncStatus');if(!el)return;el.textContent=txt;el.className='sync-status show'+(cls?' '+cls:'');clearTimeout(statusTimer);if(!cls)statusTimer=setTimeout(function(){el.className='sync-status';},5000);}
 async function ghGet(){var r=await fetch(ghApiUrl(),{headers:{'Authorization':'Bearer '+GH.token,'Accept':'application/vnd.github+json'}});if(r.status===404)return null;if(!r.ok)throw new Error('код '+r.status+(r.status===401?' — токен неверный':''));var j=await r.json();return JSON.parse(b64d(j.content));}
 async function ghPut(obj){var url=ghApiUrl();var headers={'Authorization':'Bearer '+GH.token,'Accept':'application/vnd.github+json'};var r=await fetch(url,{headers:headers});var sha=null;if(r.ok)sha=(await r.json()).sha;else if(r.status!==404)throw new Error('код '+r.status+(r.status===401?' — токен неверный':r.status===403?' — нет доступа':''));var w=await fetch(url,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},headers),body:JSON.stringify({message:'календарь: автосохранение',content:b64u(JSON.stringify(obj,null,2)),sha:sha,branch:GH.branch})});if(!w.ok)throw new Error('код '+w.status);}
-function snapshot(){return {version:8,savedAt:Date.now(),events:events,shopping:shopItems,debts:debts,settings:settings};}
+function snapshot(){return {version:9,savedAt:Date.now(),events:events,shopping:shopItems,debts:debts,students:students,settings:settings};}
 function adoptRemote(d){var evs=[],i;if(Array.isArray(d.events)){for(i=0;i<d.events.length;i++){var ev=d.events[i];if(!ev||typeof ev!=='object')continue;if(!ev.date||!/^\d{4}-\d{2}-\d{2}$/.test(ev.date))continue;evs.push(cleanEvent(ev,i));}}events=evs;_persist();if(Array.isArray(d.shopping)){var sc=[];for(i=0;i<d.shopping.length;i++){var sit=d.shopping[i];if(!sit||typeof sit!=='object')continue;sit.text=String(sit.text||'').trim();if(!sit.text)continue;sit.done=!!sit.done;if(!sit.id)sit.id='sh'+Date.now()+i;sc.push(sit);}shopItems=sc;_persistShop();}if(Array.isArray(d.debts)){var dc=[];for(i=0;i<d.debts.length;i++){var dt2=d.debts[i];if(!dt2||typeof dt2!=='object')continue;if(!dt2.who)continue;var ds3=parseInt(dt2.sum,10);dt2.sum=(isNaN(ds3)||ds3<0)?0:ds3;dt2.note=String(dt2.note||'');dt2.date=/^\d{4}-\d{2}-\d{2}$/.test(dt2.date)?dt2.date:'';dt2.done=!!dt2.done;dt2.doneDate=/^\d{4}-\d{2}-\d{2}$/.test(dt2.doneDate)?dt2.doneDate:'';if(!dt2.id)dt2.id='db'+Date.now()+i;dc.push(dt2);}debts=dc;_persistDebts();}
-if(d.settings&&typeof d.settings==='object'){settings.name=String(d.settings.name||'').trim().slice(0,40);settings.gender=(d.settings.gender==='female'||d.settings.gender==='male')?d.settings.gender:'';settings.birthday=/^\d{4}-\d{2}-\d{2}$/.test(d.settings.birthday)?d.settings.birthday:'';settings.anniversary=/^\d{4}-\d{2}-\d{2}$/.test(d.settings.anniversary)?d.settings.anniversary:'';_persistSettings();}meta.savedAt=+d.savedAt||Date.now();saveMeta();renderAll();renderShop();renderDebts();}
+if(Array.isArray(d.students)){var sc2=[];for(i=0;i<d.students.length;i++){var st2=d.students[i];if(!st2||typeof st2!=='object')continue;st2.child=String(st2.child||'').trim();if(!st2.child)continue;st2.parent=String(st2.parent||'').trim();st2.phoneC=cleanPhone(st2.phoneC);st2.phoneP=cleanPhone(st2.phoneP);st2.details=String(st2.details||'');st2.next=!!st2.next;if(!st2.id)st2.id='st'+Date.now()+i;sc2.push(st2);}students=sc2;_persistStudents();}
+if(d.settings&&typeof d.settings==='object'){settings.name=String(d.settings.name||'').trim().slice(0,40);settings.gender=(d.settings.gender==='female'||d.settings.gender==='male')?d.settings.gender:'';settings.birthday=/^\d{4}-\d{2}-\d{2}$/.test(d.settings.birthday)?d.settings.birthday:'';settings.anniversary=/^\d{4}-\d{2}-\d{2}$/.test(d.settings.anniversary)?d.settings.anniversary:'';_persistSettings();}meta.savedAt=+d.savedAt||Date.now();saveMeta();renderAll();renderShop();renderDebts();renderStudents();}
 async function doSync(){if(!ghReady()||!profile||syncing)return;syncing=true;setStatus('сохранение…');try{var snap=snapshot();snap.savedAt=Date.now();await ghPut(snap);meta.savedAt=snap.savedAt;saveMeta();setStatus('сохранено в GitHub ✓','ok');}catch(err){setStatus('не сохранено: '+((err&&err.message)||'ошибка'),'err');}syncing=false;}
 function scheduleSync(){if(!ghReady()||!profile)return;if(document.getElementById('profBackdrop').classList.contains('open'))return;setStatus('есть изменения…');clearTimeout(syncTimer);syncTimer=setTimeout(doSync,3000);}
-var _persist=persist,_persistShop=persistShop,_persistSettings=persistSettings,_persistDebts=persistDebts;
+var _persist=persist,_persistShop=persistShop,_persistSettings=persistSettings,_persistDebts=persistDebts,_persistStudents=persistStudents;
 persist=function(){_persist();meta.savedAt=Date.now();saveMeta();scheduleSync();};
 persistShop=function(){_persistShop();scheduleSync();};
 persistSettings=function(){_persistSettings();scheduleSync();};
 persistDebts=function(){_persistDebts();scheduleSync();};
+persistStudents=function(){_persistStudents();scheduleSync();};
 async function initSync(){if(!profile)return;if(!ghReady()){setStatus('синхронизация выключена: укажи токен в профиле');return;}
 setStatus('загрузка с GitHub…');try{var d=await ghGet();if(d&&d.savedAt&&d.savedAt>meta.savedAt){adoptRemote(d);setStatus('данные обновлены с GitHub ✓','ok');}else{if(d)meta.savedAt=Math.max(meta.savedAt,+d.savedAt||0);setStatus('синхронизировано ✓','ok');}}catch(err){setStatus('нет связи с GitHub','err');}}
 var profBackdrop=document.getElementById('profBackdrop'),profIsSwitch=false;
@@ -1766,7 +1944,7 @@ document.getElementById('profSave').addEventListener('click',async function(){
   var d=await ghGet();
   if(d){adoptRemote(d);setStatus('данные профиля загружены ✓','ok');}
   else if(firstRun){await doSync();}
-   else{events=[];shopItems=[];debts=[];settings={name:nm,gender:'',birthday:'',anniversary:''};_persist();_persistShop();_persistDebts();_persistSettings();meta.savedAt=0;saveMeta();renderAll();renderShop();renderDebts();await doSync();}
+   else{events=[];shopItems=[];debts=[];students=[];settings={name:nm,gender:'',birthday:'',anniversary:''};_persist();_persistShop();_persistDebts();_persistStudents();_persistSettings();meta.savedAt=0;saveMeta();renderAll();renderShop();renderDebts();renderStudents();await doSync();}
  }catch(err){setStatus('нет связи с GitHub','err');}
 });
 document.getElementById('openProfile').addEventListener('click',function(){openProfileSetup(true);});
