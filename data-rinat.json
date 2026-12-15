@@ -1,6 +1,6 @@
 {
   "version": 9,
-  "savedAt": 1797339903656,
+  "savedAt": 1797375715231,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -546,7 +546,7 @@
     {
       "id": "sh1797267312682tgpn3",
       "text": "Молоко",
-      "done": true
+      "done": false
     },
     {
       "id": "sh17972673160986n4mt",
