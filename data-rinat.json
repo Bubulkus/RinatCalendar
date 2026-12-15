@@ -1,6 +1,6 @@
 {
   "version": 9,
-  "savedAt": 1797336987034,
+  "savedAt": 1797339229035,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -612,6 +612,15 @@
       "sum": 1400,
       "note": "Баланс",
       "date": "2026-12-14",
+      "done": false,
+      "doneDate": ""
+    },
+    {
+      "id": "db1797339226030gxim8",
+      "who": "Самат",
+      "sum": 12000,
+      "note": "Ипотека",
+      "date": "2026-12-15",
       "done": false,
       "doneDate": ""
     }
