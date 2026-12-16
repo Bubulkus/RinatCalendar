@@ -1,6 +1,6 @@
 {
   "version": 9,
-  "savedAt": 1797426092650,
+  "savedAt": 1797426126349,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -524,6 +524,20 @@
       "overrides": {},
       "exdates": [],
       "status": {}
+    },
+    {
+      "id": "ev1797426123348ztdsx",
+      "title": "Оплатить налоги по ип",
+      "category": "important",
+      "time": "",
+      "note": "",
+      "repeat": "none",
+      "byear": null,
+      "price": 1000,
+      "done": {},
+      "date": "2026-12-17",
+      "overrides": {},
+      "exdates": []
     }
   ],
   "shopping": [
