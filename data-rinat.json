@@ -1,6 +1,6 @@
 {
   "version": 9,
-  "savedAt": 1797424884106,
+  "savedAt": 1797424893316,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -210,7 +210,8 @@
       "exdates": [],
       "status": {
         "2026-12-08": "done",
-        "2026-12-15": "done"
+        "2026-12-15": "done",
+        "2027-01-05": "cancelled"
       }
     },
     {
@@ -230,7 +231,8 @@
       "exdates": [],
       "status": {
         "2026-12-08": "done",
-        "2026-12-15": "cancelled"
+        "2026-12-15": "cancelled",
+        "2027-01-05": "cancelled"
       }
     },
     {
@@ -249,7 +251,8 @@
       "overrides": {},
       "exdates": [],
       "status": {
-        "2026-12-09": "done"
+        "2026-12-09": "done",
+        "2027-01-06": "cancelled"
       }
     },
     {
@@ -269,7 +272,8 @@
       "exdates": [],
       "status": {
         "2026-12-10": "done",
-        "2026-12-31": "cancelled"
+        "2026-12-31": "cancelled",
+        "2027-01-07": "cancelled"
       }
     },
     {
