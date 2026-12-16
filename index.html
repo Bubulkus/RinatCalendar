@@ -246,6 +246,12 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
 .shop-btn:hover{background:var(--accent-soft)}
 .shop-btn.shop-del{color:var(--del)}
 .shop-edit-input{flex:1;min-width:0;border:1px solid var(--accent);border-radius:8px;padding:6px 8px;background:var(--card);color:var(--text);font-size:14px}
+.shop-done-toggle{width:100%;display:flex;align-items:center;gap:8px;background:none;border:none;color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;padding:8px 0 4px;text-align:left}
+.shop-done-toggle:hover{color:var(--text)}
+.shop-done-body{display:grid;grid-template-rows:0fr;overflow:hidden;transition:grid-template-rows .3s ease}
+.shop-done-body.open{grid-template-rows:1fr}
+.shop-done-inner{min-height:0;overflow:hidden}
+
 .debt-addrow{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
 .debt-addrow input{border:1px solid var(--border);border-radius:10px;padding:9px 12px;background:var(--bg);color:var(--text);font-size:14px;min-width:0}
 .debt-addrow .debt-who{flex:2;min-width:120px}
@@ -402,7 +408,16 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
       <input id="shopInput" maxlength="120" placeholder="Что купить?">
       <button class="shop-addbtn" id="shopAdd">＋ Добавить</button>
     </div>
-    <div id="shopList"></div>
+        <div id="shopList"></div>
+    <button class="shop-done-toggle" id="shopDoneToggle" style="display:none">
+      <span class="shop-chev closed" id="shopDoneChev">▾</span>
+      <span id="shopDoneTitle">Куплено (0)</span>
+    </button>
+    <div class="shop-done-body" id="shopDoneBody">
+      <div class="shop-done-inner">
+        <div id="shopDoneList" style="padding-top:8px"></div>
+      </div>
+    </div>
   </div>
 </div>
 </div>
@@ -1525,24 +1540,53 @@ document.getElementById('shopToggle').addEventListener('click', function(){
 });
 function renderShop(){
   var listEl=document.getElementById('shopList');
-  listEl.innerHTML='';
+  var doneListEl=document.getElementById('shopDoneList');
+  var doneToggleEl=document.getElementById('shopDoneToggle');
+  var doneTitleEl=document.getElementById('shopDoneTitle');
+  listEl.innerHTML=''; doneListEl.innerHTML='';
   if(!shopItems.length){
     var em=document.createElement('div'); em.className='empty'; em.textContent='Список пуст. Добавьте, что нужно купить.'; listEl.appendChild(em);
   }
-  shopItems.forEach(function(it, idx){
-    var row=document.createElement('div'); row.className='shop-item'+(it.done?' done':'');
-    var chk=document.createElement('input'); chk.type='checkbox'; chk.className='shop-check'; chk.checked=it.done; chk.title='Отметить как купленное';
+  var active=shopItems.filter(function(it){ return !it.done; });
+  active.forEach(function(it){
+    var idx=shopItems.indexOf(it);
+    var row=document.createElement('div'); row.className='shop-item';
+    var chk=document.createElement('input'); chk.type='checkbox'; chk.className='shop-check'; chk.checked=false; chk.title='Отметить как купленное';
     chk.addEventListener('change', function(){ it.done=chk.checked; persistShop(); renderShop(); });
     var txt=document.createElement('div'); txt.className='shop-text'; txt.textContent=it.text;
     row.appendChild(chk); row.appendChild(txt);
     var ed=document.createElement('button'); ed.className='shop-btn'; ed.textContent='✏️'; ed.title='Изменить';
     ed.addEventListener('click', function(){ startShopEdit(idx, row); });
     var del=document.createElement('button'); del.className='shop-btn shop-del'; del.textContent='✕'; del.title='Удалить';
-    del.addEventListener('click', function(){ shopItems.splice(idx,1); persistShop(); renderShop(); });
+    del.addEventListener('click', function(){ var i=shopItems.indexOf(it); if(i>=0){ shopItems.splice(i,1); persistShop(); renderShop(); } });
     row.appendChild(ed); row.appendChild(del);
     listEl.appendChild(row);
   });
+  var done=shopItems.filter(function(it){ return it.done; });
+  doneToggleEl.style.display = done.length ? 'flex' : 'none';
+  doneTitleEl.textContent='Куплено ('+done.length+')';
+  done.forEach(function(it){
+    var row=document.createElement('div'); row.className='shop-item done';
+    var chk=document.createElement('input'); chk.type='checkbox'; chk.className='shop-check'; chk.checked=true; chk.title='Вернуть в список покупок';
+    chk.addEventListener('change', function(){ it.done=chk.checked; persistShop(); renderShop(); });
+    var txt=document.createElement('div'); txt.className='shop-text'; txt.textContent=it.text;
+    row.appendChild(chk); row.appendChild(txt);
+    var ed=document.createElement('button'); ed.className='shop-btn'; ed.textContent='✏️'; ed.title='Изменить';
+    ed.addEventListener('click', function(){ startShopEdit(shopItems.indexOf(it), row); });
+    var del=document.createElement('button'); del.className='shop-btn shop-del'; del.textContent='✕'; del.title='Удалить';
+    del.addEventListener('click', function(){ var i=shopItems.indexOf(it); if(i>=0){ shopItems.splice(i,1); persistShop(); renderShop(); } });
+    row.appendChild(ed); row.appendChild(del);
+    doneListEl.appendChild(row);
+  });
 }
+var shopDoneOpen=false;
+var shopDoneBody=document.getElementById('shopDoneBody'), shopDoneChev=document.getElementById('shopDoneChev');
+document.getElementById('shopDoneToggle').addEventListener('click', function(){
+  shopDoneOpen=!shopDoneOpen;
+  shopDoneBody.classList.toggle('open', shopDoneOpen);
+  shopDoneChev.classList.toggle('closed', !shopDoneOpen);
+});
+
 function startShopEdit(idx, row){
   var it=shopItems[idx];
   var txt=row.querySelector('.shop-text');
