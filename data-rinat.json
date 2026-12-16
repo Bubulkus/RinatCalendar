@@ -1,6 +1,6 @@
 {
   "version": 9,
-  "savedAt": 1797417138593,
+  "savedAt": 1797417346885,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -521,7 +521,7 @@
     {
       "id": "sh1797085750087w292b",
       "text": "Хлеб",
-      "done": false
+      "done": true
     },
     {
       "id": "sh1797085753790ro8t9",
@@ -541,7 +541,7 @@
     {
       "id": "sh1797085763036fkby4",
       "text": "К чаю",
-      "done": false
+      "done": true
     },
     {
       "id": "sh1797267312682tgpn3",
@@ -561,7 +561,7 @@
     {
       "id": "sh1797267612924n3thn",
       "text": "Карине сладкое",
-      "done": false
+      "done": true
     },
     {
       "id": "sh1797268149325dtqbr",
