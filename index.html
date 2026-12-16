@@ -183,7 +183,11 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
 .chip.chip-cancel{color:var(--del);border-color:var(--del)}
 .chip.chip-miss{color:var(--muted);border-color:var(--border)}
 .chip.chip-income{color:#b45309;border-color:rgba(180,83,9,.45)}
+.chip.chip-prob{color:#0d9488;border-color:rgba(13,148,136,.45)}
+[data-theme="dark"] .chip.chip-prob{color:#2dd4bf;border-color:rgba(45,212,191,.45)}
 [data-theme="dark"] .chip.chip-income{color:#fbbf24;border-color:rgba(251,191,36,.45)}
+.chip.chip-prob{color:#0d9488;border-color:rgba(13,148,136,.45)}
+[data-theme="dark"] .chip.chip-prob{color:#2dd4bf;border-color:rgba(45,212,191,.45)}
 .chip-diff-up{color:#16a34a;border-color:rgba(22,163,74,.4)}
 .chip-diff-down{color:var(--del);border-color:var(--del)}
 .income-students{margin-top:14px}
@@ -914,14 +918,15 @@ function renderCalendar(){
     var isPastDay=ds<tStr;
     for(var li=0;li<evs.length;li++){
       if(evs[li].category!=='lesson') continue;
+      var st=evs[li].status&&evs[li].status[ds];
+      if(st==='cancelled') continue;
       if(isPastDay){
-        var st=evs[li].status&&evs[li].status[ds];
-        if(st!=='moved'&&st!=='cancelled') lessonsCount++;
+        if(st!=='moved') lessonsCount++;
       } else {
         lessonsCount++;
       }
-
     }
+
 
     if(evs.length){
       var best=null;
@@ -1364,7 +1369,7 @@ function monthStats(y, m, cap){
   var t=new Date();
   var tStr=fmt(t.getFullYear(),t.getMonth(),t.getDate());
   var dim=new Date(y,m+1,0).getDate();
-  var res={total:0,planSum:0,sum:0,lessonSum:0,cnt:0,miss:0,moved:0,cancel:0,students:{},incCnt:0,incSum:0,incPlan:0,incPlanSum:0};
+  var res={total:0,planSum:0,sum:0,lessonSum:0,cnt:0,miss:0,moved:0,cancel:0,cancelSum:0,students:{},incCnt:0,incSum:0,incPlan:0,incPlanSum:0};
   for(var d=1;d<=dim;d++){
     var ds=fmt(y,m,d);
     var active=(cap===null)?true:(ds<=cap);
@@ -1390,8 +1395,8 @@ function monthStats(y, m, cap){
           s.cnt++; s.sum+=lp;
         }
       }
-      else if(st==='moved'){ if(active) res.moved++; }
-      else if(st==='cancelled'){ if(active) res.cancel++; }
+      else if(st==='moved'){ res.moved++; }
+      else if(st==='cancelled'){ res.cancel++; res.cancelSum+=lp; }
       else if(isPast&&active) res.miss++;
     }
   }
@@ -1432,6 +1437,7 @@ function renderIncome(){
   var chips='<div class="income-chips">';
   chips+='<span class="chip chip-plan">Планируется: '+cur.total+' '+plural(cur.total,'занятие','занятия','занятий')+' · '+esc(money(cur.planSum))+'</span>';
   chips+='<span class="chip chip-done">Проведено: '+cur.cnt+' '+plural(cur.cnt,'занятие','занятия','занятий')+' · '+esc(money(cur.lessonSum))+'</span>';
+  if(cur.cancelSum>0) chips+='<span class="chip chip-prob">🎯 Вероятно: '+esc(money(Math.max(0,cur.planSum-cur.cancelSum)))+'</span>';
   if(cur.incCnt||cur.incPlan) chips+='<span class="chip chip-income">💵 Прочий доход: '+esc(money(cur.incSum))+(cur.incPlan?' · планируется ещё '+esc(money(cur.incPlanSum)):'')+'</span>';
   if(cur.moved) chips+='<span class="chip chip-moved">Перенесено: '+cur.moved+'</span>';
   if(cur.cancel) chips+='<span class="chip chip-cancel">Отменено: '+cur.cancel+'</span>';
