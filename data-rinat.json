@@ -1,6 +1,6 @@
 {
   "version": 9,
-  "savedAt": 1797408239055,
+  "savedAt": 1797408245211,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -541,7 +541,7 @@
     {
       "id": "sh1797085763036fkby4",
       "text": "К чаю",
-      "done": true
+      "done": false
     },
     {
       "id": "sh1797267312682tgpn3",
