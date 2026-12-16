@@ -1,6 +1,6 @@
 {
   "version": 9,
-  "savedAt": 1797424899938,
+  "savedAt": 1797426092650,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -530,12 +530,12 @@
     {
       "id": "sh1797007401502gt5f3",
       "text": "Мусорные пакеты",
-      "done": true
+      "done": false
     },
     {
       "id": "sh1797085750087w292b",
       "text": "Хлеб",
-      "done": true
+      "done": false
     },
     {
       "id": "sh1797085753790ro8t9",
