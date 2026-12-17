@@ -1,6 +1,6 @@
 {
   "version": 9,
-  "savedAt": 1797432095525,
+  "savedAt": 1797505176309,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -285,7 +285,7 @@
       "note": "ОГЭ Математика 9 класс",
       "repeat": "weekly",
       "byear": null,
-      "price": 1000,
+      "price": 900,
       "done": {
         "2026-12-10": true
       },
