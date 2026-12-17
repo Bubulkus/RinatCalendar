@@ -515,7 +515,8 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
     <div id="eYearWrap" style="display:none"><label id="eYearLabel">Год (необязательно)</label><input id="eYear" type="number" min="1900" max="2100" placeholder="например, 1995"></div>
     <div id="ePriceWrap" style="display:none"><label id="ePriceLabel">Цена занятия, ₽</label><input id="ePrice" type="number" min="0" step="100" value="1000"></div>
     <label>Заметка</label><textarea id="eNote" maxlength="300"></textarea>
-    <label>Повтор</label>
+    <div id="eDateWrap" style="display:none"><label>Перенести на дату (необязательно)</label><input id="eDate" type="date"></div>
+	<label>Повтор</label>
     <select id="eRepeat">
       <option value="none">Без повтора</option>
       <option value="weekly">Каждую неделю</option>
@@ -1270,6 +1271,15 @@ function openEdit(view, ds){
   var g=document.getElementById('scopeGroup');
   g.style.display=(view.repeat&&view.repeat!=='none')?'block':'none';
   document.getElementById('scopeOne').checked=true;
+  var dw=document.getElementById('eDateWrap');
+  var de=document.getElementById('eDate');
+  if(!view.repeat||view.repeat==='none'){
+    dw.style.display='block';
+    de.value=editCtx.date;
+  } else {
+    dw.style.display='none';
+    de.value='';
+  }
   editBackdrop.classList.add('open');
 }
 document.getElementById('editCancel').addEventListener('click', function(){ editBackdrop.classList.remove('open'); });
@@ -1296,6 +1306,14 @@ document.getElementById('editSave').addEventListener('click', function(){
     base.title=data.title; base.category=data.category; base.time=data.time; base.note=data.note; base.repeat=rep; base.byear=data.byear; base.price=data.price;
     if(rep==='none'){ base.exdates=[]; }
     delete base.overrides[ds];
+    if(!rep||rep==='none'){
+      var nd=document.getElementById('eDate').value;
+      if(nd && /^\d{4}-\d{2}-\d{2}$/.test(nd) && nd!==ds){
+        base.date=nd;
+        delete base.status[ds];
+        delete base.done[ds];
+      }
+    }
   }
   persist(); editBackdrop.classList.remove('open'); renderAll();
 });
