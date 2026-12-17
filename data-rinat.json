@@ -1,6 +1,6 @@
 {
   "version": 9,
-  "savedAt": 1797507941657,
+  "savedAt": 1797508448830,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -681,8 +681,8 @@
       "sum": 8100,
       "note": "ремонт",
       "date": "2026-12-16",
-      "done": false,
-      "doneDate": ""
+      "done": true,
+      "doneDate": "2026-12-17"
     }
   ],
   "students": [
