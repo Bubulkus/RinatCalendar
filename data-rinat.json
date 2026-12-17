@@ -1,6 +1,6 @@
 {
   "version": 9,
-  "savedAt": 1797505202008,
+  "savedAt": 1797507888327,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -606,6 +606,11 @@
     {
       "id": "sh1797331570033wkg6c",
       "text": "D2eN0UnM9QxB",
+      "done": false
+    },
+    {
+      "id": "sh1797507885323nkugn",
+      "text": "Яица",
       "done": false
     }
   ],
