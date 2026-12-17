@@ -1391,12 +1391,17 @@ function monthStats(y, m, cap){
         if(active){
           res.sum+=lp; res.lessonSum+=lp; res.cnt++;
           var nm=(String(ev.title||'').trim().split(/\s+/)[0])||'Без имени';
-          var s=res.students[nm]||(res.students[nm]={cnt:0,sum:0});
+          var s=res.students[nm]||(res.students[nm]={cnt:0,sum:0,ccnt:0});
           s.cnt++; s.sum+=lp;
         }
       }
       else if(st==='moved'){ res.moved++; }
-      else if(st==='cancelled'){ res.cancel++; res.cancelSum+=lp; }
+      else if(st==='cancelled'){
+        res.cancel++; res.cancelSum+=lp;
+        var cnm=(String(ev.title||'').trim().split(/\s+/)[0])||'Без имени';
+        var cs=res.students[cnm]||(res.students[cnm]={cnt:0,sum:0,ccnt:0});
+        cs.ccnt++;
+      }
       else if(isPast&&active) res.miss++;
     }
   }
@@ -1445,16 +1450,17 @@ function renderIncome(){
   chips+='</div>';
   /* разбивка по ученикам (первое слово названия) */
   var stu='';
-  var names=Object.keys(cur.students).sort(function(a,b){ return cur.students[b].sum-cur.students[a].sum; });
+  var names=Object.keys(cur.students).sort(function(a,b){ return (cur.students[b].sum||0)-(cur.students[a].sum||0); });
   if(names.length){
-    var maxSum=cur.students[names[0]].sum;
-    stu='<div class="income-students"><h4>Ученики за месяц — проведено</h4>';
+    var maxSum=cur.students[names[0]].sum||0;
+    stu='<div class="income-students"><h4>Ученики за месяц — проведено · отменено</h4>';
     for(var ni=0;ni<names.length;ni++){
       var s=cur.students[names[ni]];
-      var w=maxSum?Math.max(4,Math.round(s.sum/maxSum*100)):4;
+      var cc=s.ccnt||0;
+      var w=maxSum?Math.max(4,Math.round((s.sum||0)/maxSum*100)):4;
       stu+='<div class="stu-row"><div class="stu-top">'+
         '<span class="stu-name">'+esc(names[ni])+'</span>'+
-        '<span class="stu-val">'+s.cnt+' '+plural(s.cnt,'занятие','занятия','занятий')+' · '+esc(money(s.sum))+'</span>'+
+        '<span class="stu-val">'+s.cnt+' '+plural(s.cnt,'занятие','занятия','занятий')+' · '+esc(money(s.sum))+(cc?' · ❌ '+cc:'')+'</span>'+
         '</div><div class="stu-bar"><div style="width:'+w+'%"></div></div></div>';
     }
     stu+='</div>';
