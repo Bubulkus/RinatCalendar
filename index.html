@@ -126,6 +126,9 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
   0%,100%{box-shadow:0 0 8px 2px rgba(143,182,255,.4),0 0 16px 4px rgba(91,141,239,.18)}
   50%{box-shadow:0 0 12px 3px rgba(143,182,255,.6),0 0 22px 6px rgba(91,141,239,.3)}
 }
+/* Сегодняшний день: число в акцентной плашке */
+.day.today .num{background:var(--accent);color:#fff;border-radius:8px;padding:1px 8px;display:inline-block}
+[data-theme="dark"] .day.today .num{background:#5b8def;color:#fff;box-shadow:0 0 8px rgba(91,141,239,.5)}
 
 .day.selected{border:2px solid var(--accent)}
 .day.picked{animation:selPulse .7s ease}
