@@ -934,13 +934,10 @@ function renderCalendar(){
     for(var li=0;li<evs.length;li++){
       if(evs[li].category!=='lesson') continue;
       var st=evs[li].status&&evs[li].status[ds];
-      if(st==='cancelled') continue;
-      if(isPastDay){
-        if(st!=='moved') lessonsCount++;
-      } else {
-        lessonsCount++;
-      }
+      if(st==='cancelled'||st==='moved') continue;
+      lessonsCount++;
     }
+
 
 
     if(evs.length){
