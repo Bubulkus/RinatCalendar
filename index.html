@@ -116,6 +116,16 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
 [data-theme="dark"] .day.today.cell-birthday{background-color:#1e2b45;background-image:linear-gradient(rgba(225,29,110,.28),rgba(225,29,110,.28))}
 [data-theme="dark"] .day.today.cell-anniversary{background-color:#1e2b45;background-image:linear-gradient(rgba(217,70,239,.28),rgba(217,70,239,.28))}
 [data-theme="dark"] .day.today.cell-holiday{background-color:#1e2b45;background-image:linear-gradient(rgba(34,197,94,.28),rgba(34,197,94,.28))}
+/* Сегодняшний день: яркая рамка и пульсирующее свечение */
+.day.today{border:2px solid #3b82f6;box-shadow:0 0 8px 1px rgba(59,130,246,.4)}
+[data-theme="dark"] .day.today{
+  border:2px solid #8fb6ff;
+  animation:todayGlow 2.6s ease-in-out infinite;
+}
+@keyframes todayGlow{
+  0%,100%{box-shadow:0 0 10px 2px rgba(143,182,255,.55),0 0 24px 6px rgba(91,141,239,.28)}
+  50%{box-shadow:0 0 16px 4px rgba(143,182,255,.8),0 0 34px 9px rgba(91,141,239,.45)}
+}
 .day.selected{border:2px solid var(--accent)}
 .day.picked{animation:selPulse .7s ease}
 @keyframes selPulse{0%{box-shadow:0 0 0 0 rgba(91,141,239,.5)}100%{box-shadow:0 0 0 16px rgba(91,141,239,0)}}
