@@ -244,6 +244,14 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
 [data-theme="dark"] .up-item.up-anniversary .up-date{color:#e879f9}
 [data-theme="dark"] .up-item.up-holiday .up-date{color:#4ade80}
 [data-theme="dark"] .up-item.up-important .up-date{color:#f87171}
+/* Невыполненные важные дела наверху списка */
+.up-item.up-overdue{background:rgba(220,38,38,.12);border-color:rgba(220,38,38,.55)}
+.up-item.up-overdue .up-date{color:#dc2626}
+.up-item.up-overdue .up-count{color:#dc2626;border-color:rgba(220,38,38,.55)}
+[data-theme="dark"] .up-item.up-overdue{background:rgba(239,68,68,.18);box-shadow:0 0 10px rgba(239,68,68,.35)}
+[data-theme="dark"] .up-item.up-overdue .up-date{color:#f87171}
+[data-theme="dark"] .up-item.up-overdue .up-count{color:#f87171;border-color:rgba(239,68,68,.55)}
+
 
 .shop-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;background:none;border:none;color:var(--text);font-size:17px;font-weight:600;cursor:pointer;padding:2px 0 14px;text-align:left}
 .shop-chev{font-size:14px;color:var(--muted);transition:transform .2s}
@@ -1113,8 +1121,10 @@ function renderDayPanel(){
     card.style.animation='evIn .4s cubic-bezier(.2,.7,.3,1) both';
     card.style.animationDelay=(idx*40)+'ms';
     var isLesson=(ev.category==='lesson');
+    var isImportant=(ev.category==='important');
     var st=isLesson ? (ev.status&&ev.status[selDate]) : null;
-    if(st) card.classList.add('ev-done');
+    var doneImp=isImportant ? !!(ev._base.done&&ev._base.done[selDate]) : false;
+    if(st||doneImp) card.classList.add('ev-done');
     var top=document.createElement('div'); top.className='ev-top';
     if(isLesson){
       var sb=document.createElement('button'); sb.className='ev-status'+(st==='done'?' st-done':st==='moved'?' st-moved':st==='cancelled'?' st-cancelled':'');
@@ -1123,6 +1133,18 @@ function renderDayPanel(){
       sb.addEventListener('click', function(){ openStatus(ev, selDate); });
       top.appendChild(sb);
     }
+	if(isImportant){
+      var icb=document.createElement('input'); icb.type='checkbox'; icb.className='ev-check'; icb.checked=doneImp; icb.title='Сделано';
+      icb.addEventListener('change', function(){
+        var base=ev._base;
+        if(!base.done||typeof base.done!=='object') base.done={};
+        if(icb.checked){ base.done[selDate]=true; }
+        else { delete base.done[selDate]; }
+        persist(); renderAll();
+      });
+      top.appendChild(icb);
+    }
+
     var ic=document.createElement('span'); ic.textContent=c.icon; top.appendChild(ic);
     var t=document.createElement('div'); t.className='ev-title'; t.textContent=ev.title; top.appendChild(t);
     if(isLesson||ev.category==='income'){
@@ -1504,12 +1526,38 @@ function renderUpcoming(){
   var listEl=document.getElementById('upList'); listEl.innerHTML='';
   var t=new Date(); var out=[];
   var t0=new Date(t.getFullYear(),t.getMonth(),t.getDate());
+  var tStr=fmt(t.getFullYear(),t.getMonth(),t.getDate());
+  /* Невыполненные важные дела — висят наверху, пока не отметишь сделанным */
+  var overdue=[];
+  for(var wi=0;wi<events.length;wi++){
+    var evw=events[wi];
+    if(evw.category!=='important') continue;
+    if(parseDs(evw.date)>t0) continue;
+    var lastDs=null;
+    if(!evw.repeat||evw.repeat==='none'){
+      if((evw.exdates||[]).indexOf(evw.date)<0) lastDs=evw.date;
+    } else {
+      for(var bk=0;bk<366;bk++){
+        var dd2=new Date(t.getFullYear(),t.getMonth(),t.getDate()-bk);
+        var dds=fmt(dd2.getFullYear(),dd2.getMonth(),dd2.getDate());
+        if(dds<evw.date) break;
+        if(occursOn(evw,dds)&&(evw.exdates||[]).indexOf(dds)<0){ lastDs=dds; break; }
+      }
+    }
+    if(!lastDs) continue;
+    if(evw.done&&evw.done[lastDs]) continue;
+    overdue.push({ds:lastDs,ev:evw,over:true});
+  }
+  overdue.sort(function(a,b){ return a.ds<b.ds?-1:(a.ds>b.ds?1:0); });
+  out=overdue.slice();
   for(var i=0;i<31&&out.length<20;i++){
     var d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i);
     var ds=fmt(d.getFullYear(),d.getMonth(),d.getDate());
     var evs=eventsFor(ds);
     for(var j=0;j<evs.length;j++){
       if(evs[j].category==='lesson') continue;
+      if(evs[j].category==='important'&&i===0) continue;
+      if(evs[j].category==='important'&&evs[j]._base.done&&evs[j]._base.done[ds]) continue;
       out.push({ds:ds,ev:evs[j]});
     }
   }
@@ -1524,7 +1572,11 @@ function renderUpcoming(){
     /* счётчик дней */
     var dd=Math.round((parseDs(it.ds)-t0)/86400000);
     var cnt='';
-    if(dd===0) cnt='Сегодня';
+    if(it.over){
+      cnt=(dd===0)?'Не сделано':'Просрочено';
+      item.classList.add('up-overdue');
+    }
+    else if(dd===0) cnt='Сегодня';
     else if(dd===1) cnt='Завтра';
     else if(dd<7) cnt='Через '+dd+' '+(dd<5?'дня':'дней');
     else cnt='Через '+dd+' '+plural(Math.min(dd,20),'дней','дней','дней');
