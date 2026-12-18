@@ -1,6 +1,6 @@
 {
   "version": 9,
-  "savedAt": 1797591089030,
+  "savedAt": 1797591137875,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -543,6 +543,20 @@
       "overrides": {},
       "exdates": [],
       "status": {}
+    },
+    {
+      "id": "ev1797591134866gbicv",
+      "title": "Муслим Перенос",
+      "category": "lesson",
+      "time": "11:00",
+      "note": "",
+      "repeat": "none",
+      "byear": null,
+      "price": 1000,
+      "done": {},
+      "date": "2026-12-20",
+      "overrides": {},
+      "exdates": []
     }
   ],
   "shopping": [
