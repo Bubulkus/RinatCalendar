@@ -949,7 +949,7 @@ function cycleInfo(ds){
   var st=lastPeriodBefore(ds);
   if(!st) return null;
   var diff=Math.round((parseDs(ds)-parseDs(st))/86400000);
-  if(diff<0) return null;
+  if(diff<0||diff>27) return null;
   return {phase:Math.floor(diff/7)%4,day:diff+1};
 }
 
@@ -972,6 +972,9 @@ function renderCalendar(){
     var dow=parseDs(ds).getDay();
     if(dow===0||dow===6) cell.classList.add('weekend');
     if(ds===tStr) cell.classList.add('today');
+    var ci=cycleInfo(ds);
+    if(ci) cell.classList.add('cy'+ci.phase);
+
     var num=document.createElement('div'); num.className='num'; num.textContent=d;
     num.style.animationDelay=(i*14)+'ms';
     cell.appendChild(num);
@@ -997,8 +1000,6 @@ function renderCalendar(){
         cell.classList.add('cell-'+best);
         cell.style.setProperty('--shim-delay', (-(i%7)*0.7).toFixed(2)+'s');
       }
-      var ci=cycleInfo(ds);
-      if(ci) cell.classList.add('cy'+ci.phase);
       var dots=document.createElement('div'); dots.className='dots';
       var extras=[];
       for(var j2=0;j2<evs.length;j2++){
