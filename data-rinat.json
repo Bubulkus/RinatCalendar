@@ -1,6 +1,6 @@
 {
   "version": 9,
-  "savedAt": 1797689140584,
+  "savedAt": 1797715302241,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -565,6 +565,20 @@
       "overrides": {},
       "exdates": [],
       "status": {}
+    },
+    {
+      "id": "ev1797715299238ghp33",
+      "title": "Поговорить с мамой, что значит амира забрала подарок раньше",
+      "category": "important",
+      "time": "",
+      "note": "",
+      "repeat": "none",
+      "byear": null,
+      "price": 1000,
+      "done": {},
+      "date": "2026-12-20",
+      "overrides": {},
+      "exdates": []
     }
   ],
   "shopping": [
