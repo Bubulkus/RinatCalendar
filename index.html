@@ -130,6 +130,26 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
 .day.today .num{background:var(--accent);color:#fff;border-radius:8px;padding:1px 8px;display:inline-block}
 [data-theme="dark"] .day.today .num{background:#5b8def;color:#fff;box-shadow:0 0 8px rgba(91,141,239,.5)}
 
+/* Цикл: полоски под клетками */
+.day.cy0::before,.day.cy1::before,.day.cy2::before,.day.cy3::before{
+  content:'';position:absolute;left:5px;right:5px;bottom:3px;height:4px;border-radius:3px;pointer-events:none;
+}
+.day.cy0::before{background:#ef4444;box-shadow:0 0 6px rgba(239,68,68,.55)}
+.day.cy1::before{background:#22c55e;box-shadow:0 0 6px rgba(34,197,94,.45)}
+.day.cy2::before{background:#a855f7;box-shadow:0 0 6px rgba(168,85,247,.5)}
+.day.cy3::before{background:#f59e0b;box-shadow:0 0 6px rgba(245,158,11,.5)}
+.cycle-badge{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;margin-left:10px;vertical-align:middle;white-space:nowrap}
+.cycle-b0{background:rgba(239,68,68,.15);color:#ef4444;border:1px solid rgba(239,68,68,.5)}
+.cycle-b1{background:rgba(34,197,94,.15);color:#16a34a;border:1px solid rgba(34,197,94,.5)}
+.cycle-b2{background:rgba(168,85,247,.15);color:#a855f7;border:1px solid rgba(168,85,247,.5)}
+.cycle-b3{background:rgba(245,158,11,.15);color:#d97706;border:1px solid rgba(245,158,11,.5)}
+[data-theme="dark"] .cycle-b0{color:#f87171}
+[data-theme="dark"] .cycle-b1{color:#4ade80}
+[data-theme="dark"] .cycle-b2{color:#c084fc}
+[data-theme="dark"] .cycle-b3{color:#fbbf24}
+
+
+
 .day.selected{border:2px solid var(--accent)}
 .day.picked{animation:selPulse .7s ease}
 @keyframes selPulse{0%{box-shadow:0 0 0 0 rgba(91,141,239,.5)}100%{box-shadow:0 0 0 16px rgba(91,141,239,0)}}
@@ -200,8 +220,7 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
 .chip.chip-prob{color:#0d9488;border-color:rgba(13,148,136,.45)}
 [data-theme="dark"] .chip.chip-prob{color:#2dd4bf;border-color:rgba(45,212,191,.45)}
 [data-theme="dark"] .chip.chip-income{color:#fbbf24;border-color:rgba(251,191,36,.45)}
-.chip.chip-prob{color:#0d9488;border-color:rgba(13,148,136,.45)}
-[data-theme="dark"] .chip.chip-prob{color:#2dd4bf;border-color:rgba(45,212,191,.45)}
+
 .chip-diff-up{color:#16a34a;border-color:rgba(22,163,74,.4)}
 .chip-diff-down{color:var(--del);border-color:var(--del)}
 .income-students{margin-top:14px}
@@ -679,6 +698,7 @@ var CATS = [
   {id:'holiday',     name:'Праздник',      icon:'🎉', color:'#16a34a'},
   {id:'important',   name:'Важное дело',   icon:'🔥', color:'#dc2626'},
   {id:'income',      name:'Доход',         icon:'💵', color:'#f59e0b'},
+  {id:'period',       name:'Месячные',      icon:'🩸', color:'#ef4444'},
   {id:'other',       name:'Другое',        icon:'📎', color:'#6b7280'}
 ];
 var LEGACY = {'task':'lesson','duty':'other','work':'show'};
@@ -914,6 +934,25 @@ function eventsFor(ds){
 
 /* ---- Calendar ---- */
 var grid=document.getElementById('grid');
+/* ---- Cycle ---- */
+var PHASES=[{n:'Месячные',c:'#ef4444'},{n:'Спокойная',c:'#16a34a'},{n:'Овуляция',c:'#a855f7'},{n:'ПМС',c:'#f59e0b'}];
+function lastPeriodBefore(ds){
+  var bd=null;
+  for(var i=0;i<events.length;i++){
+    var ev=events[i];
+    if(ev.category!=='period') continue;
+    if(ev.date<=ds&&(!bd||ev.date>bd)) bd=ev.date;
+  }
+  return bd;
+}
+function cycleInfo(ds){
+  var st=lastPeriodBefore(ds);
+  if(!st) return null;
+  var diff=Math.round((parseDs(ds)-parseDs(st))/86400000);
+  if(diff<0) return null;
+  return {phase:Math.floor(diff/7)%4,day:diff+1};
+}
+
 function renderCalendar(){
   document.getElementById('monthTitle').textContent=MONTHS[viewMonth]+' '+viewYear;
   grid.innerHTML='';
@@ -958,6 +997,8 @@ function renderCalendar(){
         cell.classList.add('cell-'+best);
         cell.style.setProperty('--shim-delay', (-(i%7)*0.7).toFixed(2)+'s');
       }
+      var ci=cycleInfo(ds);
+      if(ci) cell.classList.add('cy'+ci.phase);
       var dots=document.createElement('div'); dots.className='dots';
       var extras=[];
       for(var j2=0;j2<evs.length;j2++){
@@ -1107,6 +1148,14 @@ function renderDayPanel(){
   var dt=parseDs(selDate);
   var wd=['вс','пн','вт','ср','чт','пт','сб'][dt.getDay()];
   el.textContent='События: '+dt.getDate()+' '+MONTHS[dt.getMonth()].toLowerCase()+' '+dt.getFullYear()+' ('+wd+')';
+  var ob=el.querySelector('.cycle-badge'); if(ob) ob.remove();
+  var ci=cycleInfo(selDate);
+  if(ci){
+    var cb=document.createElement('span');
+    cb.className='cycle-badge cycle-b'+ci.phase;
+    cb.textContent=PHASES[ci.phase].n+' · день '+ci.day;
+    el.appendChild(cb);
+  }
   dayEventsEl.innerHTML='';
   var evs=eventsFor(selDate);
   if(!evs.length){
