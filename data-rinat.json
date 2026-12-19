@@ -1,6 +1,6 @@
 {
   "version": 9,
-  "savedAt": 1797715302241,
+  "savedAt": 1797715307462,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -128,24 +128,18 @@
       }
     },
     {
-      "id": "ev17970052996117ik85",
-      "title": "Элина",
-      "category": "lesson",
-      "time": "11:00",
+      "id": "ev1797715299238ghp33",
+      "title": "Поговорить с мамой, что значит амира забрала подарок раньше",
+      "category": "important",
+      "time": "",
       "note": "",
-      "repeat": "weekly",
+      "repeat": "none",
       "byear": null,
-      "price": 900,
+      "price": 1000,
       "done": {},
-      "date": "2026-12-13",
+      "date": "2026-12-20",
       "overrides": {},
-      "exdates": [],
-      "status": {
-        "2026-12-13": "cancelled",
-        "2026-12-20": "cancelled",
-        "2026-12-27": "cancelled",
-        "2027-01-03": "cancelled"
-      }
+      "exdates": []
     },
     {
       "id": "ev1797005587460y8xij",
@@ -552,6 +546,26 @@
       "status": {}
     },
     {
+      "id": "ev17970052996117ik85",
+      "title": "Элина",
+      "category": "lesson",
+      "time": "11:00",
+      "note": "",
+      "repeat": "weekly",
+      "byear": null,
+      "price": 900,
+      "done": {},
+      "date": "2026-12-13",
+      "overrides": {},
+      "exdates": [],
+      "status": {
+        "2026-12-13": "cancelled",
+        "2026-12-20": "cancelled",
+        "2026-12-27": "cancelled",
+        "2027-01-03": "cancelled"
+      }
+    },
+    {
       "id": "ev1797591134866gbicv",
       "title": "Муслим Перенос",
       "category": "lesson",
@@ -565,20 +579,6 @@
       "overrides": {},
       "exdates": [],
       "status": {}
-    },
-    {
-      "id": "ev1797715299238ghp33",
-      "title": "Поговорить с мамой, что значит амира забрала подарок раньше",
-      "category": "important",
-      "time": "",
-      "note": "",
-      "repeat": "none",
-      "byear": null,
-      "price": 1000,
-      "done": {},
-      "date": "2026-12-20",
-      "overrides": {},
-      "exdates": []
     }
   ],
   "shopping": [
