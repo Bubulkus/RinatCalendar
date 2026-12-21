@@ -197,6 +197,9 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
 
 /* Секции-карточки: без собственного паддинга, чтобы работал паддинг .card */
 .shopping{max-width:1200px;margin:0 auto 20px}
+/* Покупки и долги: два столбца на десктопе */
+.shop-row .shopping{margin:0}
+
 .income-row{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:1200px;margin:0 auto 20px;padding:0 16px;align-items:stretch}
 .income,.upcoming{margin:0}
 .income-body{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-top:4px}
@@ -445,6 +448,7 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
 	</div>
 </div>
 
+<div class="income-row shop-row">
 <div class="shopping card" id="shoppingCard">
   <button class="shop-toggle" id="shopToggle"><span>🛒 Список покупок и заметки</span><span class="shop-chev" id="shopChev">▾</span></button>
   <div class="shop-body" id="shopBody">
@@ -490,6 +494,7 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
     </div>
    </div>
   </div>
+</div>
 </div>
 	
 <div class="shopping card" id="stuCard">
