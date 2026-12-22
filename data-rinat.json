@@ -1,6 +1,6 @@
 {
   "version": 9,
-  "savedAt": 1797945155091,
+  "savedAt": 1797945175507,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -13,7 +13,15 @@
       "price": 1000,
       "done": {},
       "date": "2026-12-11",
-      "overrides": {},
+      "overrides": {
+        "2026-12-25": {
+          "title": "Муслим долг 2000",
+          "category": "lesson",
+          "time": "15:00",
+          "note": "Егэ Информатика 11 класс",
+          "price": 1000
+        }
+      },
       "exdates": [],
       "status": {
         "2026-12-11": "moved",
