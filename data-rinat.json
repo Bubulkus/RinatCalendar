@@ -1,6 +1,6 @@
 {
   "version": 9,
-  "savedAt": 1798033055008,
+  "savedAt": 1798033060860,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -290,7 +290,8 @@
       "status": {
         "2026-12-10": "done",
         "2027-01-07": "cancelled",
-        "2026-12-17": "cancelled"
+        "2026-12-17": "cancelled",
+        "2026-12-31": "cancelled"
       }
     },
     {
