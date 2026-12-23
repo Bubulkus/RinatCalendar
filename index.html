@@ -535,7 +535,8 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
     <div id="aYearWrap" style="display:none"><label id="aYearLabel">Год (необязательно)</label><input id="aYear" type="number" min="1900" max="2100" placeholder="например, 1995"></div>
     <div id="aPriceWrap" style="display:none"><label id="aPriceLabel">Цена занятия, ₽</label><input id="aPrice" type="number" min="0" step="100" value="1000"></div>
     <label>Заметка (необязательно)</label><textarea id="aNote" maxlength="300"></textarea>
-    <label>Повтор</label>
+    <div id="ePaidWrap" style="display:none"><label>Оплатил занятий вперёд (включая это занятие)</label><input id="ePaid" type="number" min="0" step="1" placeholder="1 — обычная оплата"></div>
+	<label>Повтор</label>
     <select id="aRepeat">
       <option value="none">Без повтора</option>
       <option value="weekly">Каждую неделю</option>
@@ -958,6 +959,37 @@ function cycleInfo(ds){
   return {phase:Math.floor(diff/7)%4,day:diff+1};
 }
 
+/* ---- Предоплата занятий ---- */
+function stuNameOf(ev){ return (String(ev.title||'').trim().split(/\s+/)[0])||'Без имени'; }
+function lessonRecords(){
+  var recs=[];
+  for(var i=0;i<events.length;i++){
+    var ev=events[i];
+    if(ev.category!=='lesson') continue;
+    var stMap=ev.status||{};
+    for(var ds in stMap){
+      if(stMap[ds]!=='done') continue;
+      recs.push({ds:ds,name:stuNameOf(ev),paid:(ev.paid&&ev.paid[ds])||0});
+    }
+  }
+  recs.sort(function(a,b){ return a.ds<b.ds?-1:(a.ds>b.ds?1:0); });
+  return recs;
+}
+function prepaidState(student,uptoDs){
+  var recs=lessonRecords(), bal=0, covered=false, afterBal=null;
+  for(var i=0;i<recs.length;i++){
+    var r=recs[i];
+    if(r.name!==student) continue;
+    if(uptoDs&&r.ds>uptoDs) break;
+    if(r.paid>0){ bal+=r.paid-1; covered=false; }
+    else if(bal>0){ bal--; covered=true; }
+    else { covered=false; }
+    if(uptoDs&&r.ds===uptoDs) afterBal=bal;
+  }
+  return {bal:bal,covered:covered,afterBal:afterBal};
+}
+
+
 function renderCalendar(){
   document.getElementById('monthTitle').textContent=MONTHS[viewMonth]+' '+viewYear;
   grid.innerHTML='';
@@ -1219,6 +1251,23 @@ function renderDayPanel(){
       al.textContent=ev.category==='birthday' ? ('🎂 Исполняется '+age+' '+yearsWord(age)) : (age+' '+yearsWord(age)+' вместе');
       card.appendChild(al);
     }
+	if(isLesson){
+      var nm2=stuNameOf(ev);
+      var pp2=prepaidState(nm2,selDate);
+      var pv2=(ev._base.paid&&ev._base.paid[selDate])||0;
+      var wf=function(n){var m10=n%10,m100=n%100;if(m10===1&&m100!==11)return 'занятие';if(m10>=2&&m10<=4&&(m100<12||m100>14))return 'занятия';return 'занятий';};
+      var showBal=(st==='done')?pp2.afterBal:pp2.bal;
+      if(pv2>0){
+        var pl=document.createElement('div'); pl.className='ev-note';
+        pl.textContent='💳 В этот день оплачено за '+pv2+' '+wf(pv2)+(st==='done'?' · осталось '+showBal:'');
+        card.appendChild(pl);
+      } else if(showBal>0){
+        var pl2=document.createElement('div'); pl2.className='ev-note';
+        pl2.textContent='🎫 Предоплата: осталось '+showBal+' '+wf(showBal);
+        card.appendChild(pl2);
+      }
+    }
+
     var act=document.createElement('div'); act.className='ev-actions';
     var up=document.createElement('button'); up.className='ev-btn ev-btn-up'; up.textContent='↑'; up.title='Выше';
     var down=document.createElement('button'); down.className='ev-btn ev-btn-down'; down.textContent='↓'; down.title='Ниже';
@@ -1359,6 +1408,14 @@ function openEdit(view, ds){
   var g=document.getElementById('scopeGroup');
   g.style.display=(view.repeat&&view.repeat!=='none')?'block':'none';
   document.getElementById('scopeOne').checked=true;
+  var pw=document.getElementById('ePaidWrap');
+  if(view.category==='lesson'){
+    pw.style.display='block';
+    document.getElementById('ePaid').value=(view.paid&&view.paid[editCtx.date])||'';
+  } else {
+    pw.style.display='none';
+    document.getElementById('ePaid').value='';
+  }
   var dw=document.getElementById('eDateWrap');
   var de=document.getElementById('eDate');
   if(!view.repeat||view.repeat==='none'){
@@ -1389,10 +1446,21 @@ document.getElementById('editSave').addEventListener('click', function(){
   if(one){
     var ov={title:data.title,category:data.category,time:data.time,note:data.note,price:data.price};
     if(data.byear) ov.byear=data.byear;
+	if(one){
+    var ov={title:data.title,category:data.category,time:data.time,note:data.note,price:data.price};
+    if(data.byear) ov.byear=data.byear;
+    var pv=parseInt(document.getElementById('ePaid').value,10);
+    if(!ov.paid||typeof ov.paid!=='object') ov.paid={};
+    if(ov.category==='lesson'&&pv>0){ ov.paid[ds]=pv; } else { delete ov.paid[ds]; }
+    base.overrides[ds]=ov;
+
     base.overrides[ds]=ov;
   } else {
     base.title=data.title; base.category=data.category; base.time=data.time; base.note=data.note; base.repeat=rep; base.byear=data.byear; base.price=data.price;
-    if(rep==='none'){ base.exdates=[]; }
+    var pv=parseInt(document.getElementById('ePaid').value,10);
+    if(!base.paid||typeof base.paid!=='object') base.paid={};
+    if(base.category==='lesson'&&pv>0){ base.paid[ds]=pv; } else { delete base.paid[ds]; }
+	if(rep==='none'){ base.exdates=[]; }
     delete base.overrides[ds];
     if(!rep||rep==='none'){
       var nd=document.getElementById('eDate').value;
@@ -1495,12 +1563,16 @@ function monthStats(y, m, cap){
       var st=ev.status&&ev.status[ds];
       if(st==='done'){
         if(active){
-          res.sum+=lp; res.lessonSum+=lp; res.cnt++;
-          var nm=(String(ev.title||'').trim().split(/\s+/)[0])||'Без имени';
+          var nm=stuNameOf(ev);
+          var pv=(ev.paid&&ev.paid[ds])||0;
+          var pp=prepaidState(nm,ds);
+          var money=pp.covered?0:(pv>0?pv*lp:lp);
+          res.sum+=money; res.lessonSum+=money; res.cnt++;
           var s=res.students[nm]||(res.students[nm]={cnt:0,sum:0,ccnt:0});
-          s.cnt++; s.sum+=lp;
+          s.cnt++; s.sum+=money;
         }
       }
+
       else if(st==='moved'){ res.moved++; }
       else if(st==='cancelled'){
         res.cancel++; res.cancelSum+=lp;
@@ -1563,10 +1635,11 @@ function renderIncome(){
     for(var ni=0;ni<names.length;ni++){
       var s=cur.students[names[ni]];
       var cc=s.ccnt||0;
+	  var pb=prepaidState(names[ni],null).bal;
       var w=maxSum?Math.max(4,Math.round((s.sum||0)/maxSum*100)):4;
       stu+='<div class="stu-row"><div class="stu-top">'+
         '<span class="stu-name">'+esc(names[ni])+'</span>'+
-        '<span class="stu-val">'+s.cnt+' '+plural(s.cnt,'занятие','занятия','занятий')+' · '+esc(money(s.sum))+(cc?' · ❌ '+cc:'')+'</span>'+
+        '<span class="stu-val">'+s.cnt+' '+plural(s.cnt,'занятие','занятия','занятий')+' · '+esc(money(s.sum))+(cc?' · ❌ '+cc:'')+(pb>0?' · 🎫 осталось '+pb:'')+'</span>'+
         '</div><div class="stu-bar"><div style="width:'+w+'%"></div></div></div>';
     }
     stu+='</div>';
