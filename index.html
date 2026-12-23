@@ -1446,14 +1446,9 @@ document.getElementById('editSave').addEventListener('click', function(){
   if(one){
     var ov={title:data.title,category:data.category,time:data.time,note:data.note,price:data.price};
     if(data.byear) ov.byear=data.byear;
-	if(one){
-    var ov={title:data.title,category:data.category,time:data.time,note:data.note,price:data.price};
-    if(data.byear) ov.byear=data.byear;
     var pv=parseInt(document.getElementById('ePaid').value,10);
     if(!ov.paid||typeof ov.paid!=='object') ov.paid={};
     if(ov.category==='lesson'&&pv>0){ ov.paid[ds]=pv; } else { delete ov.paid[ds]; }
-    base.overrides[ds]=ov;
-
     base.overrides[ds]=ov;
   } else {
     base.title=data.title; base.category=data.category; base.time=data.time; base.note=data.note; base.repeat=rep; base.byear=data.byear; base.price=data.price;
