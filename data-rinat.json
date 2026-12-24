@@ -1,6 +1,6 @@
 {
   "version": 9,
-  "savedAt": 1798143083820,
+  "savedAt": 1798143164963,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -679,6 +679,20 @@
       "price": 1000,
       "done": {},
       "date": "2027-04-17",
+      "overrides": {},
+      "exdates": []
+    },
+    {
+      "id": "ev1798143161962faxwk",
+      "title": "Поезд",
+      "category": "important",
+      "time": "",
+      "note": "",
+      "repeat": "none",
+      "byear": null,
+      "price": 1000,
+      "done": {},
+      "date": "2027-01-03",
       "overrides": {},
       "exdates": []
     }
