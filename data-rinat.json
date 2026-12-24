@@ -1,6 +1,6 @@
 {
   "version": 9,
-  "savedAt": 1798143063305,
+  "savedAt": 1798143083820,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -665,6 +665,20 @@
       "price": 1000,
       "done": {},
       "date": "2027-03-17",
+      "overrides": {},
+      "exdates": []
+    },
+    {
+      "id": "ev1798143080818jb74n",
+      "title": "Мама",
+      "category": "birthday",
+      "time": "",
+      "note": "",
+      "repeat": "yearly",
+      "byear": null,
+      "price": 1000,
+      "done": {},
+      "date": "2027-04-17",
       "overrides": {},
       "exdates": []
     }
