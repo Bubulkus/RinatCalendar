@@ -1,6 +1,6 @@
 {
   "version": 9,
-  "savedAt": 1798142962247,
+  "savedAt": 1798143063305,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -651,6 +651,20 @@
       "price": 1000,
       "done": {},
       "date": "2027-03-01",
+      "overrides": {},
+      "exdates": []
+    },
+    {
+      "id": "ev1798143060303ewjfb",
+      "title": "Карина",
+      "category": "birthday",
+      "time": "",
+      "note": "",
+      "repeat": "yearly",
+      "byear": 1996,
+      "price": 1000,
+      "done": {},
+      "date": "2027-03-17",
       "overrides": {},
       "exdates": []
     }
