@@ -1,6 +1,6 @@
 {
   "version": 9,
-  "savedAt": 1798110372244,
+  "savedAt": 1798110383621,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -724,6 +724,16 @@
     {
       "id": "sh1798110369242fkaq8",
       "text": "Соль",
+      "done": false
+    },
+    {
+      "id": "sh1798110380620liibz",
+      "text": "Рис",
+      "done": false
+    },
+    {
+      "id": "sh1798110383731aaien",
+      "text": "Лапша",
       "done": false
     }
   ],
