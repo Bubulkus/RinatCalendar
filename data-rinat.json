@@ -1,6 +1,6 @@
 {
   "version": 9,
-  "savedAt": 1798143164963,
+  "savedAt": 1798149947477,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -638,7 +638,8 @@
       "done": {},
       "date": "2026-10-23",
       "overrides": {},
-      "exdates": []
+      "exdates": [],
+      "status": {}
     },
     {
       "id": "ev17981429592457dupi",
@@ -652,7 +653,8 @@
       "done": {},
       "date": "2027-03-01",
       "overrides": {},
-      "exdates": []
+      "exdates": [],
+      "status": {}
     },
     {
       "id": "ev1798143060303ewjfb",
@@ -666,7 +668,8 @@
       "done": {},
       "date": "2027-03-17",
       "overrides": {},
-      "exdates": []
+      "exdates": [],
+      "status": {}
     },
     {
       "id": "ev1798143080818jb74n",
@@ -680,7 +683,8 @@
       "done": {},
       "date": "2027-04-17",
       "overrides": {},
-      "exdates": []
+      "exdates": [],
+      "status": {}
     },
     {
       "id": "ev1798143161962faxwk",
@@ -694,7 +698,8 @@
       "done": {},
       "date": "2027-01-03",
       "overrides": {},
-      "exdates": []
+      "exdates": [],
+      "status": {}
     }
   ],
   "shopping": [
@@ -806,6 +811,11 @@
     {
       "id": "sh1798110383731aaien",
       "text": "Лапша",
+      "done": false
+    },
+    {
+      "id": "sh1798149944474k20zq",
+      "text": "Штука которая делает кудри карине",
       "done": false
     }
   ],
