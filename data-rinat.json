@@ -1,6 +1,6 @@
 {
   "version": 9,
-  "savedAt": 1798119556416,
+  "savedAt": 1798142937743,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -625,6 +625,20 @@
       "overrides": {},
       "exdates": [],
       "status": {}
+    },
+    {
+      "id": "ev1798142934736sp60e",
+      "title": "Тёть соня",
+      "category": "birthday",
+      "time": "",
+      "note": "",
+      "repeat": "yearly",
+      "byear": null,
+      "price": 1000,
+      "done": {},
+      "date": "2026-10-23",
+      "overrides": {},
+      "exdates": []
     }
   ],
   "shopping": [
