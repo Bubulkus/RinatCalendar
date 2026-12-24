@@ -1,6 +1,6 @@
 {
   "version": 9,
-  "savedAt": 1798142937743,
+  "savedAt": 1798142962247,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -637,6 +637,20 @@
       "price": 1000,
       "done": {},
       "date": "2026-10-23",
+      "overrides": {},
+      "exdates": []
+    },
+    {
+      "id": "ev17981429592457dupi",
+      "title": "Бабушка",
+      "category": "birthday",
+      "time": "",
+      "note": "",
+      "repeat": "yearly",
+      "byear": null,
+      "price": 1000,
+      "done": {},
+      "date": "2027-03-01",
       "overrides": {},
       "exdates": []
     }
