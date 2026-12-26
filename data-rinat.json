@@ -1,6 +1,6 @@
 {
   "version": 9,
-  "savedAt": 1798277623652,
+  "savedAt": 1798287758447,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -745,11 +745,6 @@
       "done": true
     },
     {
-      "id": "sh17972673160986n4mt",
-      "text": "Корм",
-      "done": true
-    },
-    {
       "id": "sh1797267320130kcxuw",
       "text": "Колбаса",
       "done": true
@@ -762,7 +757,7 @@
     {
       "id": "sh1797268149325dtqbr",
       "text": "Спрей",
-      "done": true
+      "done": false
     },
     {
       "id": "sh179733115003179oga",
