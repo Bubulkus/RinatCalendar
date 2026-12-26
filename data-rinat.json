@@ -1,6 +1,6 @@
 {
   "version": 9,
-  "savedAt": 1798290247478,
+  "savedAt": 1798290842284,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -797,12 +797,12 @@
     {
       "id": "sh179767177060687enz",
       "text": "Шампунь",
-      "done": false
+      "done": true
     },
     {
       "id": "sh1798110369242fkaq8",
       "text": "Соль",
-      "done": false
+      "done": true
     },
     {
       "id": "sh1798110380620liibz",
@@ -822,7 +822,7 @@
     {
       "id": "sh1798277620651u5dsm",
       "text": "Корм",
-      "done": false
+      "done": true
     }
   ],
   "debts": [
