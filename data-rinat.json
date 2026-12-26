@@ -1,6 +1,6 @@
 {
   "version": 9,
-  "savedAt": 1798322050414,
+  "savedAt": 1798322073063,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -249,7 +249,15 @@
         "2026-12-08": true
       },
       "date": "2026-12-08",
-      "overrides": {},
+      "overrides": {
+        "2026-12-29": {
+          "title": "Амир долг 900",
+          "category": "lesson",
+          "time": "18:00",
+          "note": "ОГЭ Математика 9 класс",
+          "price": 900
+        }
+      },
       "exdates": [],
       "status": {
         "2026-12-08": "done",
