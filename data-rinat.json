@@ -1,6 +1,6 @@
 {
   "version": 9,
-  "savedAt": 1798364346992,
+  "savedAt": 1798364354846,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -728,20 +728,6 @@
       "overrides": {},
       "exdates": [],
       "status": {}
-    },
-    {
-      "id": "ev17983643439898j6z8",
-      "title": "йцу",
-      "category": "lesson",
-      "time": "15:00",
-      "note": "",
-      "repeat": "weekly",
-      "byear": null,
-      "price": 1000,
-      "done": {},
-      "date": "2026-12-27",
-      "overrides": {},
-      "exdates": []
     }
   ],
   "shopping": [
