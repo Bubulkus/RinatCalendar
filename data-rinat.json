@@ -1,6 +1,6 @@
 {
   "version": 9,
-  "savedAt": 1798359489825,
+  "savedAt": 1798359521795,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -696,6 +696,20 @@
       "overrides": {},
       "exdates": [],
       "status": {}
+    },
+    {
+      "id": "ev1798359518791mq65b",
+      "title": "Элина",
+      "category": "lesson",
+      "time": "",
+      "note": "",
+      "repeat": "daily",
+      "byear": null,
+      "price": 900,
+      "done": {},
+      "date": "2026-12-27",
+      "overrides": {},
+      "exdates": []
     }
   ],
   "shopping": [
