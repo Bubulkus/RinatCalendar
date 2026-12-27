@@ -1,6 +1,6 @@
 {
   "version": 9,
-  "savedAt": 1798364496969,
+  "savedAt": 1798364504564,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -745,7 +745,7 @@
       "status": {
         "2027-01-03": "done"
       },
-      "closedFrom": "2027-01-10"
+      "closedFrom": "2027-01-03"
     }
   ],
   "shopping": [
