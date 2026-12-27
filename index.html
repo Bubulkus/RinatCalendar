@@ -177,11 +177,6 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
 .ev-status{width:28px;height:28px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:14px;cursor:pointer;flex-shrink:0;line-height:1}
 .ev-status:hover{border-color:var(--accent)}
 .ev-status.st-done{color:#16a34a;border-color:rgba(22,163,74,.5)}
-.ev-btn-paid{color:#16a34a;border-color:rgba(22,163,74,.5);background:rgba(22,163,74,.12);font-weight:700}
-.ev-btn-paid:hover{background:rgba(22,163,74,.28)}
-[data-theme="dark"] .ev-btn-paid{color:#4ade80;border-color:rgba(74,222,128,.5);background:rgba(74,222,128,.16)}
-[data-theme="dark"] .ev-btn-paid:hover{background:rgba(74,222,128,.3)}
-
 .ev-status.st-moved{color:#d97706;border-color:rgba(217,119,6,.5)}
 .ev-status.st-cancelled{color:var(--del);border-color:var(--del)}
 .ev-note{color:var(--muted);font-size:13px;margin-top:4px}
@@ -540,6 +535,7 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
     <div id="aYearWrap" style="display:none"><label id="aYearLabel">Год (необязательно)</label><input id="aYear" type="number" min="1900" max="2100" placeholder="например, 1995"></div>
     <div id="aPriceWrap" style="display:none"><label id="aPriceLabel">Цена занятия, ₽</label><input id="aPrice" type="number" min="0" step="100" value="1000"></div>
     <label>Заметка (необязательно)</label><textarea id="aNote" maxlength="300"></textarea>
+    <div id="ePaidWrap" style="display:none"><label>Оплатил занятий вперёд (включая это занятие)</label><input id="ePaid" type="number" min="0" step="1" placeholder="1 — обычная оплата"></div>
 	<label>Повтор</label>
     <select id="aRepeat">
       <option value="none">Без повтора</option>
@@ -920,6 +916,7 @@ function occursOn(ev, ds){
   if(!ev.repeat || ev.repeat==='none') return ev.date===ds;
   var bd=parseDs(ev.date), dt=parseDs(ds);
   if(dt<bd) return false;
+  if(ev.until && dt>parseDs(ev.until)) return false;
   if(ev.repeat==='daily') return true;
   if(ev.repeat==='weekly') return bd.getDay()===dt.getDay();
   if(ev.repeat==='monthly') return bd.getDate()===dt.getDate();
@@ -991,29 +988,6 @@ function prepaidState(student,uptoDs){
     if(uptoDs&&r.ds===uptoDs) afterBal=bal;
   }
   return {bal:bal,covered:covered,afterBal:afterBal};
-}
-
-/* ---- Кнопка оплаты вперёд ---- */
-function setPaidOf(ev, ds, n){
-  var base=ev._base||ev;
-  if(!base.paid||typeof base.paid!=='object') base.paid={};
-  if(n>0){ base.paid[ds]=n; } else { delete base.paid[ds]; }
-  var ov=base.overrides&&base.overrides[ds];
-  if(ov){
-    if(n>0){ ov.paid=n; } else { delete ov.paid; }
-  }
-  persist(); renderAll();
-}
-function openPaid(ev, ds){
-  var base=ev._base||ev;
-  var cur=(base.paid&&base.paid[ds])||0;
-  var nm=stuNameOf(ev);
-  var pp=prepaidState(nm,ds).bal;
-  var v=prompt('Оплата вперёд: '+nm+'\nСейчас: '+(cur>0?'оплачено за '+cur+' зан.':'обычная оплата')+' · на счету: '+pp+' зан.\n\nСколько занятий оплатил вперёд (включая это)? 0 — убрать пометку:', cur>0?String(cur):'');
-  if(v===null) return;
-  v=parseInt(v,10);
-  if(isNaN(v)||v<0){ alert('Введите 0 или целое число'); return; }
-  setPaidOf(ev, ds, v);
 }
 
 
@@ -1300,13 +1274,7 @@ function renderDayPanel(){
     var down=document.createElement('button'); down.className='ev-btn ev-btn-down'; down.textContent='↓'; down.title='Ниже';
     var ed=document.createElement('button'); ed.className='ev-btn ev-btn-edit'; ed.textContent='✏️ Редактировать'; ed.title='Редактировать';
     var del=document.createElement('button'); del.className='ev-btn ev-btn-del'; del.textContent='🗑'; del.title='Удалить';
-    act.appendChild(up); act.appendChild(down); act.appendChild(ed);
-    if(isLesson){
-      var pd=document.createElement('button'); pd.className='ev-btn ev-btn-paid'; pd.textContent='💵'; pd.title='Оплата вперёд';
-      pd.addEventListener('click', function(){ openPaid(ev, selDate); });
-      act.appendChild(pd);
-    }
-    act.appendChild(del);
+    act.appendChild(up); act.appendChild(down); act.appendChild(ed); act.appendChild(del);
     card.appendChild(act);
     up.addEventListener('click', function(){ move(idx,-1); });
     down.addEventListener('click', function(){ move(idx,1); });
@@ -1441,6 +1409,14 @@ function openEdit(view, ds){
   var g=document.getElementById('scopeGroup');
   g.style.display=(view.repeat&&view.repeat!=='none')?'block':'none';
   document.getElementById('scopeOne').checked=true;
+  var pw=document.getElementById('ePaidWrap');
+  if(view.category==='lesson'){
+    pw.style.display='block';
+    document.getElementById('ePaid').value=(view.paid&&view.paid[editCtx.date])||'';
+  } else {
+    pw.style.display='none';
+    document.getElementById('ePaid').value='';
+  }
   var dw=document.getElementById('eDateWrap');
   var de=document.getElementById('eDate');
   if(!view.repeat||view.repeat==='none'){
@@ -1471,9 +1447,20 @@ document.getElementById('editSave').addEventListener('click', function(){
   if(one){
     var ov={title:data.title,category:data.category,time:data.time,note:data.note,price:data.price};
     if(data.byear) ov.byear=data.byear;
+	if(one){
+    var ov={title:data.title,category:data.category,time:data.time,note:data.note,price:data.price};
+    if(data.byear) ov.byear=data.byear;
+    var pv=parseInt(document.getElementById('ePaid').value,10);
+    if(!ov.paid||typeof ov.paid!=='object') ov.paid={};
+    if(ov.category==='lesson'&&pv>0){ ov.paid[ds]=pv; } else { delete ov.paid[ds]; }
+    base.overrides[ds]=ov;
+
     base.overrides[ds]=ov;
   } else {
     base.title=data.title; base.category=data.category; base.time=data.time; base.note=data.note; base.repeat=rep; base.byear=data.byear; base.price=data.price;
+    var pv=parseInt(document.getElementById('ePaid').value,10);
+    if(!base.paid||typeof base.paid!=='object') base.paid={};
+    if(base.category==='lesson'&&pv>0){ base.paid[ds]=pv; } else { delete base.paid[ds]; }
 	if(rep==='none'){ base.exdates=[]; }
     delete base.overrides[ds];
     if(!rep||rep==='none'){
@@ -1505,8 +1492,20 @@ document.getElementById('delConfirm').addEventListener('click', function(){
   var one=document.getElementById('delOne').checked && base.repeat && base.repeat!=='none';
   if(one){
     if(base.exdates.indexOf(ds)<0) base.exdates.push(ds);
+  } else if(base.repeat && base.repeat!=='none'){
+    /* Есть ли история до дня удаления: статусы или пометки оплаты */
+    var hasHistory=false, k;
+    if(base.status){ for(k in base.status){ if(k<ds){ hasHistory=true; break; } } }
+    if(!hasHistory && base.paid){ for(k in base.paid){ if(k<ds){ hasHistory=true; break; } } }
+    if(hasHistory){
+      /* Серия закрывается: день удаления и позже исчезают, история остаётся */
+      var d=parseDs(ds), prev=new Date(d.getTime()-86400000);
+      base.until=fmt(prev.getFullYear(),prev.getMonth(),prev.getDate());
+    } else {
+      var i=events.indexOf(base); if(i>=0) events.splice(i,1);
+    }
   } else {
-    var i=events.indexOf(base); if(i>=0) events.splice(i,1);
+    var i2=events.indexOf(base); if(i2>=0) events.splice(i2,1);
   }
   persist(); delBackdrop.classList.remove('open'); renderAll();
 });
@@ -1578,7 +1577,7 @@ function monthStats(y, m, cap){
       if(st==='done'){
         if(active){
           var nm=stuNameOf(ev);
-          var pv=(ev._base&&ev._base.paid&&ev._base.paid[ds])||(ev.paid&&ev.paid[ds])||0;
+          var pv=(ev.paid&&ev.paid[ds])||0;
           var pp=prepaidState(nm,ds);
           var money=pp.covered?0:(pv>0?pv*lp:lp);
           res.sum+=money; res.lessonSum+=money; res.cnt++;
