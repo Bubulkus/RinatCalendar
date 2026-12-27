@@ -1,6 +1,6 @@
 {
   "version": 9,
-  "savedAt": 1798364377579,
+  "savedAt": 1798364487836,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -728,6 +728,20 @@
       "overrides": {},
       "exdates": [],
       "status": {}
+    },
+    {
+      "id": "ev1798364484832eqwuy",
+      "title": "йцуцйу",
+      "category": "lesson",
+      "time": "16:00",
+      "note": "",
+      "repeat": "weekly",
+      "byear": null,
+      "price": 1000,
+      "done": {},
+      "date": "2027-01-03",
+      "overrides": {},
+      "exdates": []
     }
   ],
   "shopping": [
