@@ -1,6 +1,6 @@
 {
   "version": 9,
-  "savedAt": 1798322073063,
+  "savedAt": 1798359489825,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -588,27 +588,6 @@
       "exdates": [],
       "status": {
         "2026-12-18": "done"
-      }
-    },
-    {
-      "id": "ev17970052996117ik85",
-      "title": "Элина",
-      "category": "lesson",
-      "time": "11:00",
-      "note": "",
-      "repeat": "weekly",
-      "byear": null,
-      "price": 900,
-      "done": {},
-      "date": "2026-12-13",
-      "overrides": {},
-      "exdates": [],
-      "status": {
-        "2026-12-13": "cancelled",
-        "2026-12-20": "cancelled",
-        "2026-12-27": "done",
-        "2027-01-03": "cancelled",
-        "2027-01-10": "cancelled"
       }
     },
     {
