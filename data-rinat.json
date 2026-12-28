@@ -1,6 +1,6 @@
 {
   "version": 9,
-  "savedAt": 1798379553527,
+  "savedAt": 1798464299979,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -189,7 +189,8 @@
         "2026-12-07": "done",
         "2026-12-14": "done",
         "2027-01-04": "cancelled",
-        "2026-12-21": "done"
+        "2026-12-21": "done",
+        "2026-12-28": "cancelled"
       }
     },
     {
@@ -591,6 +592,27 @@
       }
     },
     {
+      "id": "ev17970052996117ik85",
+      "title": "Элина",
+      "category": "lesson",
+      "time": "11:00",
+      "note": "",
+      "repeat": "weekly",
+      "byear": null,
+      "price": 900,
+      "done": {},
+      "date": "2026-12-13",
+      "overrides": {},
+      "exdates": [],
+      "status": {
+        "2026-12-13": "cancelled",
+        "2026-12-20": "cancelled",
+        "2026-12-27": "done",
+        "2027-01-03": "cancelled",
+        "2027-01-10": "cancelled"
+      }
+    },
+    {
       "id": "ev1797591134866gbicv",
       "title": "Муслим Перенос",
       "category": "lesson",
@@ -696,70 +718,6 @@
       "overrides": {},
       "exdates": [],
       "status": {}
-    },
-    {
-      "id": "ev17983595439031shte",
-      "title": "Элина",
-      "category": "lesson",
-      "time": "",
-      "note": "",
-      "repeat": "none",
-      "byear": null,
-      "price": 900,
-      "done": {},
-      "date": "2026-12-27",
-      "overrides": {},
-      "exdates": [],
-      "status": {
-        "2026-12-27": "done"
-      }
-    },
-    {
-      "id": "ev1798359587007bcpjg",
-      "title": "Элина",
-      "category": "lesson",
-      "time": "19:00",
-      "note": "",
-      "repeat": "weekly",
-      "byear": null,
-      "price": 900,
-      "done": {},
-      "date": "2027-01-11",
-      "overrides": {},
-      "exdates": [],
-      "status": {}
-    },
-    {
-      "id": "ev1798364484832eqwuy",
-      "title": "йцуцйу",
-      "category": "lesson",
-      "time": "16:00",
-      "note": "",
-      "repeat": "weekly",
-      "byear": null,
-      "price": 1000,
-      "done": {},
-      "date": "2027-01-03",
-      "overrides": {},
-      "exdates": [],
-      "status": {
-        "2027-01-03": "done"
-      },
-      "closedFrom": "2027-01-03"
-    },
-    {
-      "id": "ev1798379550524tmswk",
-      "title": "Карина Начало",
-      "category": "period",
-      "time": "",
-      "note": "",
-      "repeat": "none",
-      "byear": null,
-      "price": 1000,
-      "done": {},
-      "date": "2026-12-27",
-      "overrides": {},
-      "exdates": []
     }
   ],
   "shopping": [
