@@ -1,6 +1,6 @@
 {
   "version": 9,
-  "savedAt": 1798468633942,
+  "savedAt": 1798629478698,
   "events": [
     {
       "id": "ev1797004413036ti7vx",
@@ -917,6 +917,15 @@
       "sum": 8000,
       "note": "Дом",
       "date": "2026-12-23",
+      "done": false,
+      "doneDate": ""
+    },
+    {
+      "id": "db1798629475694qk9aw",
+      "who": "Амира",
+      "sum": 10000,
+      "note": "На платье",
+      "date": "2026-12-30",
       "done": false,
       "doneDate": ""
     }
